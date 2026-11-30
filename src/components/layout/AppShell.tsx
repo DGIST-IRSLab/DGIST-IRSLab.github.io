@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Header } from './Header';
 import { Footer } from './Footer';
 import { BibtexModal } from '../common/BibtexModal';
+import { trackPageView } from '../../utils/analytics';
 import type { Publication } from '../../types';
 
 interface AppShellProps {
@@ -30,6 +31,11 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
     };
     window.addEventListener('hashchange', handleHashChange);
     return () => window.removeEventListener('hashchange', handleHashChange);
+  }, [currentPage]);
+
+  // Track SPA virtual pageviews in Google Analytics 4
+  useEffect(() => {
+    trackPageView(currentPage);
   }, [currentPage]);
 
   const handleNavigate = (page: string, anchorId?: string) => {
