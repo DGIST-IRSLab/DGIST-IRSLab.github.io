@@ -191,6 +191,14 @@ export const professorData = {
 
   projects: [
     {
+      id: "4p3s-2026",
+      title: "AI 기반 이종 센서 데이터 최적화 처리 및 경량화 엔진 원천기술",
+      agency: "MSIT (4극3특 과학기술혁신지원사업)",
+      agencyBadge: "4극3특",
+      period: "2026.11 ~ 2029.12",
+      role: "Principal Investigator"
+    },
+    {
       id: "iitp-2026",
       title: "제조 환경 멀티센서 융합 모델 기반 안전 제약 준수 작업계획 생성 기술 연구_1단계",
       agency: "IITP (Institute of Information & Communications Technology Planning & Evaluation)",
