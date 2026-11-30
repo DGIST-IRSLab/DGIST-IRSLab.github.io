@@ -92,7 +92,7 @@ export const researchTopics: ResearchTopic[] = [
         description:
           "Physics-guided masked autoencoding (RadarMAE) injects radar inductive biases into self-supervised pretraining, achieving robust 3D/BEV object detection and high data efficiency under night, fog, and severe glare.",
         papers: [
-          { label: "RadarMAE, NeurIPS '26", url: "https://github.com/DGIST-IRSLab/RadarMAE" }
+          { label: "RadarMAE, NeurIPS '26", url: "https://gracenpraise.github.io/RadarMAE/" }
         ]
       },
       {
@@ -102,7 +102,7 @@ export const researchTopics: ResearchTopic[] = [
         description:
           "Interactive mmWave radar-language pretraining (mmLIP) aligns sparse radar returns with natural language via point confidence, enabling fine-grained spatial-semantic grounding of human actions.",
         papers: [
-          { label: "mmLIP, NeurIPS '26" }
+          { label: "mmLIP, NeurIPS '26", url: "https://mmlip-project.github.io/" }
         ]
       },
       {

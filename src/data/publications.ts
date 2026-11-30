@@ -105,7 +105,9 @@ export const publications: Publication[] = [
     venueShort : "NeurIPS",
     year : 2026,
     type : "conference",
+    mainFigure: "/images/pubpic/2026/mmLIP_NeurIPS.png",
     isTopConf : true,
+    projectUrl: "https://mmlip-project.github.io/",
   },
   {
     id: "eun2026radarmae",
@@ -118,6 +120,7 @@ export const publications: Publication[] = [
     type : "conference",
     mainFigure: "/images/pubpic/2026/RadarMAE_NIPS.webp",
     isTopConf : true,
+    projectUrl: "https://gracenpraise.github.io/RadarMAE/",
     codeUrl: "https://github.com/DGIST-IRSLab/RadarMAE",
   },
   {
