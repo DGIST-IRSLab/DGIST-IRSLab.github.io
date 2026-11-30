@@ -82,10 +82,10 @@ const GRASP_FK = computeArmFK(GRASP_THETA1, GRASP_THETA2);
 
 export const LeKiwiMascot: React.FC = () => {
   const railRef = useRef<HTMLDivElement>(null);
-  const hitStripRef = useRef<HTMLDivElement>(null);
   const robotWrapRef = useRef<HTMLDivElement>(null);
   const bodyInnerRef = useRef<HTMLDivElement>(null);
   const shadowRef = useRef<HTMLDivElement>(null);
+  const cursorDuckRef = useRef<HTMLDivElement>(null);
 
   // SVG animated part refs
   const wheelRearRef = useRef<SVGGElement>(null);
@@ -144,6 +144,26 @@ export const LeKiwiMascot: React.FC = () => {
     holdingDuck: false,
     stowed: 0,
     phaseTimer: 0,
+
+    // Smooth pointer-following rubber duck in upper Research zone
+    cursor: {
+      hasPointer: false,
+      clientX: 0,
+      clientY: 0,
+      overInteractive: false,
+      overCarousel: false,
+      inZone: false,
+      initializedPos: false,
+      x: 340,
+      y: -120,
+      vx: 0,
+      vy: 0,
+      angle: 0,
+      facing: 1 as 1 | -1,
+      opacity: 0,
+      scale: 0.6,
+      cooldown: 0,
+    },
   });
 
   const dragRef = useRef<{
@@ -209,12 +229,18 @@ export const LeKiwiMascot: React.FC = () => {
     }, 380);
   };
 
-  const spawnDuckAt = (preferredX?: number) => {
+  const spawnDuckAt = (
+    preferredX?: number,
+    initialY = -56,
+    initialVx = 0,
+    initialFacing?: 1 | -1
+  ) => {
     const s = stateRef.current;
     const { trackW, minRoamX, maxX } = getBounds();
 
-    if (s.ducks.length >= 4) {
-      s.ducks.shift();
+    if (s.ducks.length >= 5) {
+      const removableIdx = s.ducks.findIndex((d) => d.id !== s.activeDuckId);
+      s.ducks.splice(removableIdx !== -1 ? removableIdx : 0, 1);
     }
 
     const minDuckX = Math.max(18, minRoamX + 8);
@@ -247,12 +273,12 @@ export const LeKiwiMascot: React.FC = () => {
     const newDuck: TargetDuck = {
       id: s.duckSeq,
       x: spawnX,
-      y: -56,
-      vx: 0,
-      vy: 20,
-      angle: (Math.random() - 0.5) * 24,
-      omega: (Math.random() - 0.5) * 130,
-      facing: spawnX >= robotCenter ? -1 : 1, // faces toward LeKiwi!
+      y: Math.min(-6, initialY),
+      vx: initialVx,
+      vy: 25,
+      angle: (Math.random() - 0.5) * 18,
+      omega: clamp(initialVx * 0.65 + (Math.random() - 0.5) * 110, -240, 240),
+      facing: initialFacing ?? (spawnX >= robotCenter ? -1 : 1),
       detected: false,
     };
 
@@ -270,10 +296,136 @@ export const LeKiwiMascot: React.FC = () => {
           visibleRef.current = entries[0].isIntersecting;
         }
       },
-      { rootMargin: '200px 0px' }
+      { rootMargin: '900px 0px' }
     );
     observer.observe(rail);
     return () => observer.disconnect();
+  }, []);
+
+  // Track mouse pointer from below ResearchIntroQuote down to LeKiwi's divider rail & drop duck on click
+  useEffect(() => {
+    const isInteractiveTarget = (target: EventTarget | null): boolean => {
+      if (!(target instanceof Element)) return false;
+      return (
+        target.closest(
+          'button, a, input, select, textarea, [role="button"], .carousel-dots-wrap, .lekiwi-robot-wrap, header, .research-fig-modal-backdrop, .pub-fig-modal-backdrop'
+        ) !== null
+      );
+    };
+
+    const isInsideCarousel = (clientX: number, clientY: number): boolean => {
+      const carousel = document.querySelector('.research-carousel-wrapper');
+      if (!carousel) return false;
+      const rect = carousel.getBoundingClientRect();
+      return (
+        clientX >= rect.left - 6 &&
+        clientX <= rect.right + 6 &&
+        clientY >= rect.top - 6 &&
+        clientY <= rect.bottom + 6
+      );
+    };
+
+    const evaluateCursorZone = (clientX: number, clientY: number) => {
+      const rail = railRef.current;
+      if (!rail || document.body.style.overflow === 'hidden') return false;
+
+      // Stay below sticky site header
+      if (clientY < 68) return false;
+
+      const railRect = rail.getBoundingClientRect();
+      const quoteBody = document.querySelector(
+        '.research-intro-quote-section .intro-quote-body'
+      );
+      const quoteSection = document.querySelector('.research-intro-quote-section');
+      const topBoundary = quoteBody
+        ? quoteBody.getBoundingClientRect().bottom + 8
+        : quoteSection
+          ? quoteSection.getBoundingClientRect().bottom
+          : railRect.top - 420;
+      const bottomBoundary = railRect.bottom + 8;
+
+      if (clientY < topBoundary || clientY > bottomBoundary) return false;
+      if (clientX < railRect.left - 24 || clientX > railRect.right + 24) return false;
+      return true;
+    };
+
+    const handlePointerMove = (e: PointerEvent) => {
+      if (e.pointerType !== 'mouse') return;
+      const c = stateRef.current.cursor;
+      c.hasPointer = true;
+      c.clientX = e.clientX;
+      c.clientY = e.clientY;
+      c.overInteractive = isInteractiveTarget(e.target);
+      c.overCarousel = isInsideCarousel(e.clientX, e.clientY);
+      c.inZone = evaluateCursorZone(e.clientX, e.clientY);
+
+      if (c.inZone && !c.initializedPos && railRef.current) {
+        const railRect = railRef.current.getBoundingClientRect();
+        c.x = e.clientX - railRect.left;
+        c.y = e.clientY - railRect.bottom;
+        c.initializedPos = true;
+      }
+    };
+
+    const handlePointerLeaveWindow = () => {
+      stateRef.current.cursor.inZone = false;
+    };
+
+    const handleScroll = () => {
+      const c = stateRef.current.cursor;
+      if (!c.hasPointer) return;
+      c.overCarousel = isInsideCarousel(c.clientX, c.clientY);
+      c.inZone = evaluateCursorZone(c.clientX, c.clientY);
+    };
+
+    let downPos: { x: number; y: number } | null = null;
+    const handleWindowPointerDown = (e: PointerEvent) => {
+      if (e.pointerType !== 'mouse' || e.button !== 0) {
+        downPos = null;
+        return;
+      }
+      downPos = { x: e.clientX, y: e.clientY };
+    };
+
+    const handleWindowClick = (e: MouseEvent) => {
+      if (e.button !== 0) return;
+      if (downPos && Math.hypot(e.clientX - downPos.x, e.clientY - downPos.y) > 8) {
+        return;
+      }
+      if (isInteractiveTarget(e.target) || isInsideCarousel(e.clientX, e.clientY)) return;
+      if (!evaluateCursorZone(e.clientX, e.clientY)) return;
+
+      const rail = railRef.current;
+      if (!rail) return;
+      const railRect = rail.getBoundingClientRect();
+      const s = stateRef.current;
+      const c = s.cursor;
+
+      const dropX = c.initializedPos && c.opacity > 0.15 ? c.x : e.clientX - railRect.left;
+      const dropY = c.initializedPos && c.opacity > 0.15 ? c.y : e.clientY - railRect.bottom;
+      const dropVx = clamp(c.vx * 0.42, -210, 210);
+
+      spawnDuckAt(dropX, dropY, dropVx, c.facing);
+
+      // Detach effect: briefly hide follower duck so it visually becomes the falling duck
+      c.cooldown = 0.3;
+      c.opacity = 0;
+      c.scale = 0.45;
+    };
+
+    window.addEventListener('pointermove', handlePointerMove, { passive: true });
+    document.addEventListener('mouseleave', handlePointerLeaveWindow);
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    window.addEventListener('pointerdown', handleWindowPointerDown, { passive: true });
+    window.addEventListener('click', handleWindowClick);
+
+    return () => {
+      window.removeEventListener('pointermove', handlePointerMove);
+      document.removeEventListener('mouseleave', handlePointerLeaveWindow);
+      window.removeEventListener('scroll', handleScroll);
+      window.removeEventListener('pointerdown', handleWindowPointerDown);
+      window.removeEventListener('click', handleWindowClick);
+    };
   }, []);
 
   useEffect(() => {
@@ -431,10 +583,21 @@ export const LeKiwiMascot: React.FC = () => {
         }
       }
 
-      // Keep divider click strip positioned to the right of heading
-      if (hitStripRef.current) {
-        const { minRoamX } = getBounds();
-        hitStripRef.current.style.left = `${Math.max(0, minRoamX - 8)}px`;
+      // Update smooth pointer-following rubber duck DOM
+      if (cursorDuckRef.current) {
+        const c = s.cursor;
+        if (c.opacity > 0.01) {
+          const floatBob = Math.sin(s.roamTime * 6.2) * 2.0;
+          cursorDuckRef.current.style.opacity = c.opacity.toFixed(3);
+          cursorDuckRef.current.style.transform = `translate3d(${(
+            c.x -
+            DUCK_SIZE * 0.5
+          ).toFixed(2)}px, ${(c.y + floatBob).toFixed(2)}px, 0) rotate(${c.angle.toFixed(
+            1
+          )}deg) scale(${(c.scale * c.facing).toFixed(3)}, ${c.scale.toFixed(3)})`;
+        } else {
+          cursorDuckRef.current.style.opacity = '0';
+        }
       }
     };
 
@@ -452,12 +615,61 @@ export const LeKiwiMascot: React.FC = () => {
         s.facing = s.targetX >= s.x ? 1 : -1;
       }
 
-      if (!visibleRef.current && s.mode === 'roam' && s.ducks.length === 0) {
+      if (
+        !visibleRef.current &&
+        s.mode === 'roam' &&
+        s.ducks.length === 0 &&
+        !s.cursor.inZone &&
+        s.cursor.opacity <= 0.01
+      ) {
         rafId = requestAnimationFrame(tick);
         return;
       }
 
       s.roamTime += dt;
+
+      // Update pointer-following rubber duck kinematics
+      {
+        const c = s.cursor;
+        if (c.cooldown > 0) {
+          c.cooldown = Math.max(0, c.cooldown - dt);
+        }
+        const shouldShow = c.inZone && !c.overCarousel && c.cooldown <= 0;
+        const rail = railRef.current;
+        if (rail && c.hasPointer) {
+          const railRect = rail.getBoundingClientRect();
+          const targetX = clamp(c.clientX - railRect.left, 10, Math.max(20, trackW - 10));
+          const targetY = Math.min(-10, c.clientY - railRect.bottom + 4);
+
+          if (!c.initializedPos) {
+            c.x = targetX;
+            c.y = targetY;
+            c.initializedPos = true;
+          } else {
+            const followAlpha = 1 - Math.exp(-15 * dt);
+            const nextX = c.x + (targetX - c.x) * followAlpha;
+            const nextY = c.y + (targetY - c.y) * followAlpha;
+            const instVx = (nextX - c.x) / dt;
+            const instVy = (nextY - c.y) / dt;
+            c.vx = lerp(c.vx, instVx, Math.min(1, dt * 18));
+            c.vy = lerp(c.vy, instVy, Math.min(1, dt * 18));
+            c.x = nextX;
+            c.y = nextY;
+
+            if (c.vx > 18) c.facing = 1;
+            else if (c.vx < -18) c.facing = -1;
+
+            const desiredTilt = clamp(c.vx * 0.035, -20, 20);
+            c.angle += (desiredTilt - c.angle) * Math.min(1, dt * 14);
+          }
+        }
+
+        const fadeRate = shouldShow ? 11 : 10;
+        const targetOpacity = shouldShow ? (c.overInteractive ? 0.42 : 0.96) : 0;
+        const targetScale = shouldShow ? 1 : 0.72;
+        c.opacity += (targetOpacity - c.opacity) * Math.min(1, dt * fadeRate);
+        c.scale += (targetScale - c.scale) * Math.min(1, dt * fadeRate);
+      }
 
       // Update dropping / tumbling world rubber ducks physics
       for (const d of s.ducks) {
@@ -775,53 +987,102 @@ export const LeKiwiMascot: React.FC = () => {
             setUiMode('radar_scan');
           }
         } else {
-          // Normal peaceful roaming
-          if (s.holdingDuck) {
-            const carryBob = Math.sin(s.roamTime * 3.5) * 2.2;
-            relaxArmTo(CARRY_THETA1 + carryBob, CARRY_THETA2 - carryBob * 0.5, 4, 10);
-          } else {
-            let idleT1 = REST_THETA1 + Math.sin(s.roamTime * 3.2) * 2.5;
-            let idleJaw = 4;
-            if (s.pinchTimer > 0) {
-              s.pinchTimer = Math.max(0, s.pinchTimer - dt);
-              idleT1 -= 6 * Math.sin(Math.min(1, s.pinchTimer * 2) * Math.PI);
-              idleJaw = 3 + Math.abs(Math.sin(s.roamTime * 14)) * 10;
-            }
-            relaxArmTo(idleT1, REST_THETA2, idleJaw, 10);
-          }
+          const airborneDuck = s.ducks[0];
+          const isFollowingPointer =
+            Boolean(airborneDuck) || (s.cursor.inZone && s.cursor.initializedPos);
 
-          if (s.x > maxX) s.x = maxX;
-
-          if (s.pauseTimer > 0) {
-            s.vx *= Math.pow(0.002, dt);
-            s.pauseTimer -= dt;
-            if (s.pauseTimer <= 0) {
-              const span = Math.max(30, maxX - minRoamX);
-              let nextTarget = minRoamX + Math.random() * span;
-              if (Math.abs(nextTarget - s.x) < Math.min(70, span * 0.35)) {
-                nextTarget =
-                  s.x - minRoamX > span * 0.5
-                    ? minRoamX + Math.random() * (span * 0.35)
-                    : maxX - Math.random() * (span * 0.35);
-              }
-              s.targetX = clamp(nextTarget, minRoamX, maxX);
+          if (isFollowingPointer) {
+            // Smoothly & naturally follow the mouse pointer (or falling duck) at a moderate pace
+            const followX = airborneDuck ? airborneDuck.x : s.cursor.x;
+            if (s.holdingDuck) {
+              const carryBob = Math.sin(s.roamTime * 3.8) * 2.2;
+              relaxArmTo(CARRY_THETA1 + carryBob, CARRY_THETA2 - carryBob * 0.5, 4, 10);
+            } else {
+              const curiousT1 = REST_THETA1 - 4 + Math.sin(s.roamTime * 3.8) * 2.4;
+              relaxArmTo(curiousT1, REST_THETA2 - 3, 6, 10);
             }
-          } else {
-            const dist = s.targetX - s.x;
-            if (Math.abs(dist) < 4) {
-              s.vx = 0;
-              s.pauseTimer = 1.0 + Math.random() * 1.8;
-              if (!s.holdingDuck && Math.random() < 0.65) {
-                s.pinchTimer = 0.9;
-              }
+
+            const { stopX, facing } = getApproachPoseForCube(followX, s.x, maxX);
+            const followStopX = clamp(stopX - facing * 10, 0, maxX);
+            if (Math.abs(followX - (s.x + ROBOT_W * 0.5)) > 10) {
+              s.facing = facing;
+            }
+
+            const dist = followStopX - s.x;
+            if (Math.abs(dist) <= 3.5) {
+              s.vx *= Math.pow(0.002, dt);
+              s.x = clamp(s.x + s.vx * dt, 0, maxX);
+              s.wheelAngle += Math.abs(s.vx) * dt * 4.6;
             } else {
               const dir: 1 | -1 = dist > 0 ? 1 : -1;
-              s.facing = dir;
-              const desiredSpeed = clamp(Math.abs(dist) * 1.9, 22, 58);
+              const desiredSpeed = clamp(Math.abs(dist) * 1.85, 18, 106);
               const targetVx = dir * desiredSpeed;
-              s.vx += (targetVx - s.vx) * Math.min(1, dt * 7);
-              s.x += s.vx * dt;
+              s.vx += (targetVx - s.vx) * Math.min(1, dt * 5.8);
+              s.x = clamp(s.x + s.vx * dt, 0, maxX);
               s.wheelAngle += Math.abs(s.vx) * dt * 4.6;
+            }
+
+            // Prepare gentle transition back to open roaming track once pointer leaves zone
+            if (s.x < minRoamX) {
+              s.pauseTimer = 0.2;
+              s.targetX = clamp(
+                minRoamX + 36 + Math.random() * Math.max(40, (maxX - minRoamX) * 0.35),
+                minRoamX,
+                maxX
+              );
+            } else {
+              s.pauseTimer = 0.6;
+              s.targetX = clamp(s.x, minRoamX, maxX);
+            }
+          } else {
+            // Normal peaceful roaming
+            if (s.holdingDuck) {
+              const carryBob = Math.sin(s.roamTime * 3.5) * 2.2;
+              relaxArmTo(CARRY_THETA1 + carryBob, CARRY_THETA2 - carryBob * 0.5, 4, 10);
+            } else {
+              let idleT1 = REST_THETA1 + Math.sin(s.roamTime * 3.2) * 2.5;
+              let idleJaw = 4;
+              if (s.pinchTimer > 0) {
+                s.pinchTimer = Math.max(0, s.pinchTimer - dt);
+                idleT1 -= 6 * Math.sin(Math.min(1, s.pinchTimer * 2) * Math.PI);
+                idleJaw = 3 + Math.abs(Math.sin(s.roamTime * 14)) * 10;
+              }
+              relaxArmTo(idleT1, REST_THETA2, idleJaw, 10);
+            }
+
+            if (s.x > maxX) s.x = maxX;
+
+            if (s.pauseTimer > 0) {
+              s.vx *= Math.pow(0.002, dt);
+              s.pauseTimer -= dt;
+              if (s.pauseTimer <= 0) {
+                const span = Math.max(30, maxX - minRoamX);
+                let nextTarget = minRoamX + Math.random() * span;
+                if (Math.abs(nextTarget - s.x) < Math.min(70, span * 0.35)) {
+                  nextTarget =
+                    s.x - minRoamX > span * 0.5
+                      ? minRoamX + Math.random() * (span * 0.35)
+                      : maxX - Math.random() * (span * 0.35);
+                }
+                s.targetX = clamp(nextTarget, minRoamX, maxX);
+              }
+            } else {
+              const dist = s.targetX - s.x;
+              if (Math.abs(dist) < 4) {
+                s.vx = 0;
+                s.pauseTimer = 1.0 + Math.random() * 1.8;
+                if (!s.holdingDuck && Math.random() < 0.65) {
+                  s.pinchTimer = 0.9;
+                }
+              } else {
+                const dir: 1 | -1 = dist > 0 ? 1 : -1;
+                s.facing = dir;
+                const desiredSpeed = clamp(Math.abs(dist) * 1.9, 22, 58);
+                const targetVx = dir * desiredSpeed;
+                s.vx += (targetVx - s.vx) * Math.min(1, dt * 7);
+                s.x += s.vx * dt;
+                s.wheelAngle += Math.abs(s.vx) * dt * 4.6;
+              }
             }
           }
         }
@@ -834,14 +1095,6 @@ export const LeKiwiMascot: React.FC = () => {
     rafId = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(rafId);
   }, []);
-
-  const handleStripClick = (e: React.MouseEvent<HTMLDivElement>) => {
-    const rail = railRef.current;
-    if (!rail) return;
-    const rect = rail.getBoundingClientRect();
-    const clickX = e.clientX - rect.left;
-    spawnDuckAt(clickX);
-  };
 
   const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
     if (e.button !== 0 && e.pointerType === 'mouse') return;
@@ -985,13 +1238,49 @@ export const LeKiwiMascot: React.FC = () => {
 
   return (
     <div ref={railRef} className="lekiwi-divider-rail" aria-hidden="true">
-      {/* Clickable strip along open divider line to drop a rubber duck right where clicked */}
-      <div
-        ref={hitStripRef}
-        className="lekiwi-divider-click-strip"
-        onClick={handleStripClick}
-        title="Click to drop a rubber duck for LeKiwi!"
-      />
+      {/* Smooth Pointer-Following Rubber Duck (active from below IntroQuote down to Robot Rail) */}
+      <div ref={cursorDuckRef} className="lekiwi-cursor-duck" style={{ opacity: 0 }}>
+        <svg
+          width={DUCK_SIZE + 3}
+          height={DUCK_SIZE + 2}
+          viewBox="0 0 16 15"
+          fill="none"
+          className="duck-svg"
+        >
+          <path
+            d="M 2.2 8.2 C 1.4 7.3 1.2 9.8 2.0 11.4 C 2.9 13.3 5.0 14.3 7.8 14.3 C 11.2 14.3 13.4 12.7 13.4 10.3 C 13.4 8.4 11.7 7.4 9.2 7.5 C 6.6 7.6 4.4 8.8 2.2 8.2 Z"
+            fill="#facc15"
+            stroke="#854d0e"
+            strokeWidth="0.7"
+            strokeLinejoin="round"
+          />
+          <circle
+            cx="10.2"
+            cy="5.1"
+            r="3.3"
+            fill="#fde047"
+            stroke="#854d0e"
+            strokeWidth="0.7"
+          />
+          <ellipse cx="9.6" cy="7.6" rx="2.5" ry="1.5" fill="#facc15" />
+          <path
+            d="M 13.0 4.5 C 14.8 4.5 15.5 5.1 15.4 5.7 C 15.3 6.3 14.4 6.6 12.9 6.3 Z"
+            fill="#f97316"
+            stroke="#9a3412"
+            strokeWidth="0.55"
+            strokeLinejoin="round"
+          />
+          <path
+            d="M 5.2 9.8 C 6.6 8.9 8.8 9.2 9.4 10.6 C 8.6 11.9 6.2 12.0 5.0 10.9"
+            fill="#eab308"
+            stroke="#a16207"
+            strokeWidth="0.6"
+            strokeLinecap="round"
+          />
+          <circle cx="11.1" cy="4.6" r="0.8" fill="#0f172a" />
+          <circle cx="11.35" cy="4.35" r="0.28" fill="#ffffff" />
+        </svg>
+      </div>
 
       {/* Ground contact shadow projected right onto the divider line */}
       <div ref={shadowRef} className="lekiwi-ground-shadow" />
@@ -1473,15 +1762,16 @@ export const LeKiwiMascot: React.FC = () => {
           -webkit-user-select: none;
         }
 
-        .lekiwi-divider-click-strip {
+        .lekiwi-cursor-duck {
           position: absolute;
-          left: 250px;
-          right: 0;
-          bottom: -6px;
-          height: 52px;
-          pointer-events: auto;
-          cursor: pointer;
-          z-index: 1;
+          left: 0;
+          bottom: 0;
+          width: ${DUCK_SIZE + 3}px;
+          height: ${DUCK_SIZE + 2}px;
+          pointer-events: none;
+          z-index: 32;
+          transform-origin: 50% 60%;
+          will-change: transform, opacity;
         }
 
         .lekiwi-ground-shadow {

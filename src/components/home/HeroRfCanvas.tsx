@@ -85,8 +85,8 @@ const FREQ_X = 1.12;
 const TIME_SAMPLES = 132;
 const SPEC_SAMPLES = 256;
 
-// Fast, crisp RF propagation speed (px/s)
-const WAVE_SPEED = 940;
+// Smooth RF propagation & echo return speed (px/s, 30% slower than 940)
+const WAVE_SPEED = 658;
 
 const clamp = (v: number, min: number, max: number): number =>
   v < min ? min : v > max ? max : v;
@@ -517,7 +517,7 @@ export const HeroRfCanvas: React.FC = () => {
       if (activeCapture) {
         const cap = activeCapture;
         cap.age += dt;
-        cap.rxPulse *= Math.exp(-dt * 5.2);
+        cap.rxPulse *= Math.exp(-dt * 4.0);
 
         for (let si = 0; si < cap.scatters.length; si++) {
           const sc = cap.scatters[si];

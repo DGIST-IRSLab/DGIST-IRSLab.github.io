@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
-import { Image as ImageIcon, X } from 'lucide-react';
+import { X } from 'lucide-react';
 import type { Publication } from '../../types';
 import { getPublicationMainFigure } from '../../data/publications';
 import { assetUrl } from '../../utils/asset';
@@ -93,7 +93,7 @@ export const PublicationItem: React.FC<PublicationItemProps> = ({
 
   return (
     <article
-      className="publication-entry"
+      className={`publication-entry ${hasFigure ? 'has-figure' : 'no-figure'}`}
       id={publication.id}
     >
       {/* Far Left: Publication Index Number */}
@@ -101,9 +101,9 @@ export const PublicationItem: React.FC<PublicationItemProps> = ({
         {number !== undefined ? number : ''}
       </div>
 
-      {/* Middle-Left: MainFigure Slot */}
-      <div className={`pub-figure-slot ${hasFigure ? 'has-figure' : 'is-placeholder'}`}>
-        {hasFigure && figurePath ? (
+      {/* Middle-Left: MainFigure Slot (only rendered when figure exists) */}
+      {hasFigure && figurePath && (
+        <div className="pub-figure-slot has-figure">
           <button
             type="button"
             className="pub-figure-trigger"
@@ -118,13 +118,8 @@ export const PublicationItem: React.FC<PublicationItemProps> = ({
               className="pub-figure-img"
             />
           </button>
-        ) : (
-          <div className="pub-figure-placeholder" aria-label="Main figure placeholder">
-            <ImageIcon size={18} strokeWidth={1.6} className="pub-figure-placeholder-icon" />
-            <span className="pub-figure-placeholder-text">Main Figure</span>
-          </div>
-        )}
-      </div>
+        </div>
+      )}
 
       {/* Right: Paper Metadata & Links */}
       <div className="pub-content-col">
@@ -311,6 +306,9 @@ export const PublicationItem: React.FC<PublicationItemProps> = ({
           border-radius: 8px;
           transition: box-shadow 0.3s ease, transform 0.3s ease, border-color 0.3s ease !important;
         }
+        .publication-entry.no-figure {
+          grid-template-columns: 34px minmax(0, 1fr);
+        }
         .publication-entry:last-child {
           border-bottom: none;
         }
@@ -354,10 +352,6 @@ export const PublicationItem: React.FC<PublicationItemProps> = ({
           background-color: #ffffff;
           border: 1px solid var(--color-border);
         }
-        .pub-figure-slot.is-placeholder {
-          background-color: var(--color-bg-secondary);
-          border: 1px dashed var(--color-border-strong);
-        }
         .pub-figure-trigger {
           display: flex;
           align-items: center;
@@ -378,27 +372,6 @@ export const PublicationItem: React.FC<PublicationItemProps> = ({
         }
         .pub-figure-trigger:hover .pub-figure-img {
           transform: scale(1.04);
-        }
-        .pub-figure-placeholder {
-          width: 100%;
-          height: 100%;
-          display: flex;
-          flex-direction: column;
-          align-items: center;
-          justify-content: center;
-          gap: 5px;
-          color: var(--color-text-primary);
-          opacity: 0.45;
-          user-select: none;
-        }
-        .pub-figure-placeholder-icon {
-          flex-shrink: 0;
-        }
-        .pub-figure-placeholder-text {
-          font-family: var(--font-sans);
-          font-size: 0.74rem;
-          font-weight: 500;
-          letter-spacing: 0.01em;
         }
 
         /* Right Content Column */
@@ -550,7 +523,8 @@ export const PublicationItem: React.FC<PublicationItemProps> = ({
         }
 
         @media (max-width: 640px) {
-          .publication-entry {
+          .publication-entry,
+          .publication-entry.no-figure {
             grid-template-columns: 26px minmax(0, 1fr);
             column-gap: 10px;
             row-gap: 10px;
@@ -565,15 +539,14 @@ export const PublicationItem: React.FC<PublicationItemProps> = ({
             padding-top: 2px;
             font-size: 0.88rem;
           }
+          .publication-entry.no-figure .pub-number-col {
+            grid-row: 1;
+          }
           .pub-figure-slot {
             grid-column: 2;
           }
           .pub-content-col {
             grid-column: 2;
-          }
-          .pub-figure-slot.is-placeholder {
-            aspect-ratio: auto;
-            height: 92px;
           }
         }
       `}</style>

@@ -90,6 +90,7 @@ export const ResearchCarousel: React.FC = () => {
                 src={assetUrl(slide.image)}
                 alt={slide.alt}
                 loading={idx === 0 ? "eager" : "lazy"}
+                draggable={false}
                 className="carousel-image"
               />
             </div>

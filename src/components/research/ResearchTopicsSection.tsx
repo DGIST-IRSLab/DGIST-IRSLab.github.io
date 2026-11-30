@@ -149,6 +149,7 @@ export const ResearchTopicsSection: React.FC = () => {
 
         .topics-section-header {
           position: relative;
+          z-index: 25;
           margin-bottom: clamp(16px, 2.5vw, 24px);
           padding-bottom: 16px;
           border-bottom: 1px solid var(--color-border);
