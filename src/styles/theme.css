@@ -53,7 +53,7 @@
   --container-max: 1320px;
   --container-editorial: 980px;
   --container-narrow: 760px;
-  --header-height: 64px;
+  --header-height: 50px;
 
   /* Borders & Radius */
   --radius-xs: 0px;

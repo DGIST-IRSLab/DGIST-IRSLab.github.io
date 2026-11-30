@@ -330,7 +330,9 @@ export const LeKiwiMascot: React.FC = () => {
       if (!rail || document.body.style.overflow === 'hidden') return false;
 
       // Stay below sticky site header
-      if (clientY < 68) return false;
+      const headerEl = document.querySelector('header');
+      const headerBottom = headerEl ? headerEl.getBoundingClientRect().bottom + 4 : 54;
+      if (clientY < headerBottom) return false;
 
       const railRect = rail.getBoundingClientRect();
       const quoteBody = document.querySelector(

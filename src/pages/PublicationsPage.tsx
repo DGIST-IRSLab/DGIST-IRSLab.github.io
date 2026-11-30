@@ -121,32 +121,27 @@ export const PublicationsPage: React.FC<PublicationsPageProps> = ({ onOpenBibtex
             }}
           >
           {/* Tabs */}
-          <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-md)', flexWrap: 'wrap' }}>
+          <div className="pub-filter-tabs">
             {[
               { id: 'international', label: `International (${intlCount})` },
               { id: 'domestic', label: `Domestic (${domCount})` },
               { id: 'all', label: `All (${publications.length})` },
-            ].map((tab) => (
-              <button
-                key={tab.id}
-                type="button"
-                onClick={() => setActiveTab(tab.id as FilterTab)}
-                style={{
-                  padding: '4px 0',
-                  background: 'none',
-                  border: 'none',
-                  borderBottom: activeTab === tab.id ? '2px solid var(--color-accent)' : '2px solid transparent',
-                  fontSize: 'var(--text-body)',
-                  fontFamily: 'var(--font-sans)',
-                  fontWeight: activeTab === tab.id ? 600 : 500,
-                  color: activeTab === tab.id ? 'var(--color-accent)' : 'var(--color-text-primary)',
-                  cursor: 'pointer',
-                  transition: 'all var(--transition-fast)',
-                }}
-              >
-                {tab.label}
-              </button>
-            ))}
+            ].map((tab) => {
+              const isTabActive = activeTab === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => setActiveTab(tab.id as FilterTab)}
+                  className={`pub-filter-tab ${isTabActive ? 'is-active' : ''}`}
+                  aria-pressed={isTabActive}
+                >
+                  <span className="pub-filter-tab-label" data-label={tab.label}>
+                    {tab.label}
+                  </span>
+                </button>
+              );
+            })}
           </div>
 
           {/* Search & Year Selectors */}
@@ -268,6 +263,98 @@ export const PublicationsPage: React.FC<PublicationsPageProps> = ({ onOpenBibtex
         </div>
 
         <style>{`
+          .pub-filter-tabs {
+            display: flex;
+            align-items: center;
+            gap: clamp(16px, 2.2vw, 24px);
+            flex-wrap: wrap;
+          }
+
+          .pub-filter-tab {
+            position: relative;
+            padding: 4px 0;
+            background: none;
+            border: none;
+            font-size: var(--text-body);
+            font-family: var(--font-sans);
+            font-weight: 400;
+            color: rgba(33, 37, 41, 0.62);
+            cursor: pointer;
+            transition: color 0.18s ease;
+            outline: none;
+            display: inline-flex;
+            align-items: center;
+          }
+
+          [data-theme='dark'] .pub-filter-tab {
+            color: rgba(241, 245, 249, 0.62);
+          }
+
+          .pub-filter-tab-label {
+            position: relative;
+            display: inline-flex;
+            flex-direction: column;
+            align-items: center;
+            line-height: 1.18;
+            padding-bottom: 1px;
+          }
+
+          .pub-filter-tab-label::before {
+            content: attr(data-label);
+            font-weight: 700;
+            height: 0;
+            visibility: hidden;
+            overflow: hidden;
+            user-select: none;
+            pointer-events: none;
+          }
+
+          .pub-filter-tab-label::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 1.25px;
+            background-color: #000000;
+            transform: scaleX(0);
+            transform-origin: center;
+            transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+            pointer-events: none;
+          }
+
+          [data-theme='dark'] .pub-filter-tab-label::after {
+            background-color: #ffffff;
+          }
+
+          .pub-filter-tab:hover,
+          .pub-filter-tab:focus-visible {
+            color: #000000;
+          }
+
+          [data-theme='dark'] .pub-filter-tab:hover,
+          [data-theme='dark'] .pub-filter-tab:focus-visible {
+            color: #ffffff;
+          }
+
+          .pub-filter-tab:hover .pub-filter-tab-label::after,
+          .pub-filter-tab:focus-visible .pub-filter-tab-label::after {
+            transform: scaleX(1);
+          }
+
+          .pub-filter-tab.is-active {
+            font-weight: 700;
+            color: #000000;
+          }
+
+          [data-theme='dark'] .pub-filter-tab.is-active {
+            color: #ffffff;
+          }
+
+          .pub-filter-tab.is-active .pub-filter-tab-label::after {
+            transform: scaleX(1);
+          }
+
           .pub-year-section {
             margin-bottom: var(--space-2xl);
           }

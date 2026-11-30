@@ -15,8 +15,9 @@ export const Header: React.FC<HeaderProps> = ({ currentPage, onNavigate }) => {
 
   useEffect(() => {
     const handleScroll = () => {
-      setScrolled(window.scrollY > 15);
+      setScrolled(window.scrollY > 8);
     };
+    handleScroll();
     window.addEventListener('scroll', handleScroll, { passive: true });
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
@@ -45,10 +46,14 @@ export const Header: React.FC<HeaderProps> = ({ currentPage, onNavigate }) => {
         zIndex: 100,
         width: '100%',
         height: 'var(--header-height)',
-        backgroundColor: scrolled ? 'var(--color-surface)' : 'var(--color-bg)',
-        borderBottom: '1px solid var(--color-border)',
-        backdropFilter: 'blur(8px)',
-        transition: 'background-color var(--transition-normal), border-color var(--transition-normal)',
+        backgroundColor: scrolled
+          ? 'color-mix(in srgb, var(--color-surface) 92%, transparent)'
+          : 'var(--color-bg)',
+        borderBottom:
+          scrolled || mobileMenuOpen ? '1px solid var(--color-border)' : '1px solid transparent',
+        backdropFilter: scrolled ? 'blur(10px)' : 'none',
+        WebkitBackdropFilter: scrolled ? 'blur(10px)' : 'none',
+        transition: 'background-color 0.28s ease, border-bottom-color 0.28s ease',
       }}
     >
       <div
@@ -113,7 +118,9 @@ export const Header: React.FC<HeaderProps> = ({ currentPage, onNavigate }) => {
                 className={`desktop-nav-link ${isActive ? 'is-active' : ''}`}
                 aria-current={isActive ? 'page' : undefined}
               >
-                <span className="nav-label-text">{item.label}</span>
+                <span className="nav-label-text" data-label={item.label}>
+                  {item.label}
+                </span>
               </button>
             );
           })}
@@ -207,13 +214,24 @@ export const Header: React.FC<HeaderProps> = ({ currentPage, onNavigate }) => {
                   border: 'none',
                   fontFamily: 'var(--font-sans)',
                   fontSize: '15px',
-                  fontWeight: isActive ? 600 : 400,
+                  fontWeight: isActive ? 700 : 400,
                   color: isActive ? 'var(--color-text-primary)' : 'rgba(128, 128, 128, 0.85)',
                   textAlign: 'left',
                   cursor: 'pointer',
                 }}
               >
-                <span>{item.label}</span>
+                <span
+                  style={{
+                    lineHeight: 1.18,
+                    paddingBottom: '0px',
+                    borderBottom: isActive
+                      ? '1.25px solid #000000'
+                      : '1.25px solid transparent',
+                  }}
+                  className="mobile-nav-label-span"
+                >
+                  {item.label}
+                </span>
               </button>
             );
           })}
@@ -296,13 +314,13 @@ export const Header: React.FC<HeaderProps> = ({ currentPage, onNavigate }) => {
           position: relative;
           background: transparent;
           border: none;
-          padding: 0.5rem 0.85rem;
+          padding: 0.3rem 0.8rem;
           font-family: var(--font-sans);
           font-size: 0.92rem;
-          font-weight: 500;
-          color: rgba(0, 0, 0, 0.58);
+          font-weight: 400;
+          color: rgba(33, 37, 41, 0.66);
           cursor: pointer;
-          transition: color 0.2s ease;
+          transition: color 0.18s ease;
           outline: none;
           display: inline-flex;
           align-items: center;
@@ -310,67 +328,95 @@ export const Header: React.FC<HeaderProps> = ({ currentPage, onNavigate }) => {
         }
 
         [data-theme='dark'] .desktop-nav-link {
-          color: rgba(255, 255, 255, 0.58);
+          color: rgba(241, 245, 249, 0.66);
+        }
+
+        [data-theme='dark'] .mobile-nav-label-span {
+          border-bottom-color: #ffffff;
         }
 
         .desktop-nav-link .nav-label-text {
           position: relative;
+          display: inline-flex;
+          flex-direction: column;
+          align-items: center;
           z-index: 1;
-          transition: color 0.2s ease;
+          line-height: 1.18;
+          padding-bottom: 0;
+          transition: color 0.18s ease;
+        }
+
+        /* Reserve bold width so toggling active item never shifts adjacent links */
+        .desktop-nav-link .nav-label-text::before {
+          content: attr(data-label);
+          font-weight: 700;
+          height: 0;
+          visibility: hidden;
+          overflow: hidden;
+          user-select: none;
+          pointer-events: none;
+        }
+
+        /* Crisp pure-black 1.25px underline (exact midpoint between 1px and 1.5px) */
+        .desktop-nav-link .nav-label-text::after {
+          content: '';
+          position: absolute;
+          bottom: 0;
+          left: 0;
+          right: 0;
+          height: 1.25px;
+          background-color: #000000;
+          transform: scaleX(0);
+          transform-origin: center;
+          transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+          pointer-events: none;
+        }
+
+        [data-theme='dark'] .desktop-nav-link .nav-label-text::after {
+          background-color: #ffffff;
         }
 
         .desktop-nav-link:hover,
         .desktop-nav-link:focus-visible {
-          color: rgba(0, 0, 0, 0.85);
+          color: #000000;
           background-color: transparent;
         }
 
         [data-theme='dark'] .desktop-nav-link:hover,
         [data-theme='dark'] .desktop-nav-link:focus-visible {
-          color: rgba(255, 255, 255, 0.85);
+          color: #ffffff;
           background-color: transparent;
         }
 
+        .desktop-nav-link:hover .nav-label-text::after,
+        .desktop-nav-link:focus-visible .nav-label-text::after {
+          transform: scaleX(1);
+        }
+
         .desktop-nav-link.is-active {
-          color: rgba(0, 0, 0, 0.88);
-          font-weight: 600;
+          color: #000000;
+          font-weight: 700;
           background-color: transparent;
         }
 
         [data-theme='dark'] .desktop-nav-link.is-active {
-          color: rgba(255, 255, 255, 0.9);
-          font-weight: 600;
+          color: #ffffff;
+          font-weight: 700;
           background-color: transparent;
         }
 
+        .desktop-nav-link.is-active .nav-label-text::after {
+          transform: scaleX(1);
+        }
+
         .desktop-nav-link.is-active:hover {
-          color: rgba(0, 0, 0, 0.92);
+          color: #000000;
           background-color: transparent;
         }
 
         [data-theme='dark'] .desktop-nav-link.is-active:hover {
-          color: rgba(255, 255, 255, 0.95);
+          color: #ffffff;
           background-color: transparent;
-        }
-
-        /* Underline grows from center outward via scaleX, matching original site */
-        .desktop-nav-link::after {
-          content: '';
-          position: absolute;
-          bottom: 4px;
-          left: 0.7rem;
-          right: 0.7rem;
-          height: 2px;
-          background-color: var(--color-accent-blue);
-          transform: scaleX(0);
-          transform-origin: center;
-          transition: transform 0.3s ease;
-          pointer-events: none;
-        }
-
-        .desktop-nav-link:hover::after,
-        .desktop-nav-link:focus-visible::after {
-          transform: scaleX(1);
         }
 
 
