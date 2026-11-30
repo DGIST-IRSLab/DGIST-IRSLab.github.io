@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { professorData } from '../data/professorData';
 import { assetUrl } from '../utils/asset';
+import { SarDroneMascot } from '../components/pi/SarDroneMascot';
 
 interface PIPageProps {
   onNavigate?: (page: string, anchorId?: string) => void;
@@ -101,7 +102,10 @@ export const PIPage: React.FC<PIPageProps> = () => {
 
           {/* Experience */}
           <div className="pi-section-block">
-            <h2 className="pi-section-heading">Experience</h2>
+            <div className="pi-drone-header">
+              <h2 className="pi-section-heading">Experience</h2>
+              <SarDroneMascot />
+            </div>
             <ul className="pi-plain-list">
               {professorData.experience.map((exp, idx) => (
                 <li key={idx} className="pi-plain-item">
@@ -294,6 +298,13 @@ export const PIPage: React.FC<PIPageProps> = () => {
           display: flex;
           flex-direction: column;
           gap: 10px;
+        }
+
+        .pi-drone-header {
+          position: relative;
+          padding-bottom: 6px;
+          border-bottom: 1px solid var(--color-border-subtle);
+          overflow: visible;
         }
 
         .pi-section-heading {
