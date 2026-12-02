@@ -7,6 +7,7 @@ interface SectionHeaderProps {
   onTitleClick?: (e: React.MouseEvent<HTMLHeadingElement>) => void;
   titleClassName?: string;
   description?: string;
+  rightContent?: React.ReactNode;
   actionText?: string;
   onActionClick?: () => void;
   className?: string;
@@ -18,6 +19,7 @@ export const SectionHeader: React.FC<SectionHeaderProps> = ({
   onTitleClick,
   titleClassName = '',
   description,
+  rightContent,
   actionText,
   onActionClick,
   className = '',
@@ -62,6 +64,8 @@ export const SectionHeader: React.FC<SectionHeaderProps> = ({
           <span>{title}</span>
           {titleSuffix}
         </h2>
+
+        {rightContent}
 
         {actionText && onActionClick && (
           <button

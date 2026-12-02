@@ -185,7 +185,7 @@ export const graduateStudents: Person[] = [
     specialPhoto: "/images/teampic/special/student_jihyeok.jpg",
     specialPhotoObjectPosition: "center 85%",
     email: "jh.hong@dgist.ac.kr",
-    researchInterests: ["Digital Twin", "UAV", "Radar Sim2Real"]
+    researchInterests: ["Radar Simulation", "Digital Twin", "Generative Models"]
   },
   {
     id: "eunchan-kim",
@@ -197,7 +197,7 @@ export const graduateStudents: Person[] = [
     specialPhoto: "/images/teampic/special/student_eunchan.jpg",
     specialPhotoObjectPosition: "center 45%",
     email: "eunchan.kim@dgist.ac.kr",
-    researchInterests: ["Radar-Specific Self-Supervised Learning", "Radar for Autonomous Driving"]
+    researchInterests: ["Radar Perception", "Autonomous Driving", "Radar-Specific Self-Supervised Learning"]
   },
   {
     id: "donguk-ko",
@@ -209,7 +209,7 @@ export const graduateStudents: Person[] = [
     specialPhoto: "/images/teampic/special/student_DW.jpg",
     specialPhotoObjectPosition: "center 30%",
     email: "duko@dgist.ac.kr",
-    researchInterests: ["LLMs for mmWave Data", "Multimodal Benchmarking"]
+    researchInterests: ["AI-Based Signal Processing", "Neural DSP", "LLMs for mmWave Data"]
   },
   {
     id: "bumjoon-kim",
@@ -221,7 +221,7 @@ export const graduateStudents: Person[] = [
     specialPhoto: "/images/teampic/special/student_BJK.jpg",
     specialPhotoObjectPosition: "center 35%",
     email: "bj1430@dgist.ac.kr",
-    researchInterests: ["RF Sensing Systems", "Wi-Fi CSI/BFI Sensing"]
+    researchInterests: ["Wi-Fi CSI/BFI Sensing", "RF Sensing Systems"]
   },
   {
     id: "minkyoung-shim",
@@ -233,7 +233,7 @@ export const graduateStudents: Person[] = [
     specialPhoto: "/images/teampic/special/student_MKS.jpg",
     specialPhotoObjectPosition: "center 50%",
     email: "musum129@dgist.ac.kr",
-    researchInterests: ["Physiological Sensing", "Contactless Vital Monitoring", "Deep Signal Processing"]
+    researchInterests: ["Contactless Vital Sign & SpO2 Monitoring", "Physiological Sensing", "Deep Signal Processing"]
   },
   {
     id: "jeongwoo-han",
@@ -245,7 +245,7 @@ export const graduateStudents: Person[] = [
     specialPhoto: "/images/teampic/special/student_JWH.jpg",
     specialPhotoObjectPosition: "center 85%",
     email: "hanjw927@dgist.ac.kr",
-    researchInterests: ["Synthetic Aperture Radar", "Radar-Specific Super-Resolution"]
+    researchInterests: ["Robotic mmWave SAR", "Synthetic Aperture Radar", "Radar-Specific Super-Resolution"]
   },
   {
     id: "jaeryong-lee",
@@ -255,7 +255,7 @@ export const graduateStudents: Person[] = [
     title: "Integrated M.S./Ph.D. Student",
     photo: "/images/teampic/standard/student_LJR2.jpg",
     email: "wofyd0826@dgist.ac.kr",
-    researchInterests: ["Radar for Autonomous Driving", "Radar-Camera Fusion"]
+    researchInterests: ["Radar+X Multimodal Fusion", "Depth Estimation", "Radar for Autonomous Driving"]
   },
   {
     id: "seungeun-kang",
@@ -267,7 +267,7 @@ export const graduateStudents: Person[] = [
     specialPhoto: "/images/teampic/special/student_KSE.jpg",
     specialPhotoObjectPosition: "center 45%",
     email: "seungeun.kang@dgist.ac.kr",
-    researchInterests: ["Language Models for Radar", "Sensor Fusion"]
+    researchInterests: ["Multimodal Vision-Language-Action Models", "Language Models for Radar", "Sensor Fusion"]
   }
 ];
 
