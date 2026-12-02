@@ -176,6 +176,7 @@ export const ImageLightbox: React.FC<ImageLightboxProps> = ({
               key={currentImg.src}
               src={assetUrl(currentImg.src)}
               alt={albumTitle ? `${albumTitle} - ${currentIndex + 1}` : 'Lab photograph'}
+              decoding="async"
               className="lightbox-image"
             />
           )}
@@ -207,7 +208,7 @@ export const ImageLightbox: React.FC<ImageLightboxProps> = ({
                     </span>
                   </>
                 ) : (
-                  <img src={assetUrl(img.src)} alt="" loading="lazy" />
+                  <img src={assetUrl(img.src)} alt="" loading="lazy" decoding="async" />
                 )}
               </button>
             ))}

@@ -50,7 +50,7 @@ export const GalleryPage: React.FC = () => {
       <section style={{ paddingTop: 'var(--space-lg)' }}>
         <div className="container">
           <div className="gallery-grid">
-            {galleryFolders.map((album) => {
+            {galleryFolders.map((album, idx) => {
               const coverImage = album.images[0]?.src;
               return (
                 <div
@@ -73,7 +73,8 @@ export const GalleryPage: React.FC = () => {
                       <img
                         src={assetUrl(coverImage)}
                         alt={album.title}
-                        loading="lazy"
+                        loading={idx < 3 ? 'eager' : 'lazy'}
+                        decoding="async"
                         className="gallery-card-thumb"
                       />
                     ) : (

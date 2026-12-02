@@ -10,8 +10,8 @@
  * ■ 새로운 갤러리 앨범 추가하는 방법 (간단 2단계)
  * ----------------------------------------------------------------------------
  * 1단계: 사진 파일 준비 및 폴더 생성
- *   - `public/images/gallery/` 경로 아래에 새 행사 폴더를 생성합니다. (예: `202610`)
- *   - 해당 폴더 안에 사진들을 넣습니다. (예: `1.jpg`, `2.jpg`, `3.jpg` ...)
+ *   - `public/images/gallery/` 경로 아래에 새 행사 폴더를 생성합니다. (예: `202611`)
+ *   - 해당 폴더 안에 사진들을 넣습니다. (예: `1.webp`, `2.webp` 또는 `1.jpg`, `2.jpg` ...)
  *   - 사진들은 파일명 숫자 순서(1, 2, ... 10)대로 자동 정렬되어 표시됩니다.
  *
  * 2단계: 아래 `galleryFolderData` 배열에 앨범 정보 추가
@@ -37,17 +37,13 @@
  * ============================================================================
  */
 
+import galleryAssetPaths from 'virtual:gallery-manifest';
 import type { GalleryFolder, GalleryFolderItem } from '../types';
 
-// Automatically discover all gallery images and videos in public/images/gallery
-const galleryImageGlobs = import.meta.glob(
-  '/public/images/gallery/**/*.{jpg,jpeg,png,webp,gif,mp4,webm,JPG,JPEG,PNG,WEBP,GIF,MP4,WEBM}'
-);
-
-// Group images by folder name
+// Group auto-discovered gallery images and videos by folder name
 const folderImageMap: Record<string, { src: string; filename: string }[]> = {};
 
-for (const path of Object.keys(galleryImageGlobs)) {
+for (const path of galleryAssetPaths) {
   const match = path.match(/\/gallery\/([^/]+)\/([^/]+)$/);
   if (match) {
     const [, folder, filename] = match;
@@ -70,6 +66,12 @@ for (const folder of Object.keys(folderImageMap)) {
 
 // List of gallery albums: specify id, title, date, folder only
 export const galleryFolderData: GalleryFolderItem[] = [
+  {
+    id: "gallery-2026-11-recap",
+    title: "11월의 IRS 모음 🤖",
+    date: "2026.11",
+    folder: "202611",
+  },
   {
     id: "gallery-2026-10-recap",
     title: "10월의 IRS 모음 🍁",
