@@ -94,6 +94,7 @@ export const publications: Publication[] = [
     venueShort: "IEEE IoTJ",
     year: 2026,
     type: "journal",
+    mainFigure: "/images/pubpic/2026/CrossDomain_HeartRate_IoTJ.png",
     isTop5Percent: true,
   },
     {
