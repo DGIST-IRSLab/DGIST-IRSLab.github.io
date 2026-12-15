@@ -2,7 +2,7 @@
 title: "mmWave 데이터셋 수집기: 재질별 투과 특성과 실험 셋업 개선"
 date: "2026.12.15"
 authors:
-  - "Seungeun Kim"
+  - "Seungeun Kang"
 summary: "유리·합판·석고보드 차폐 환경에서 수신 신호 감쇠 원인을 실측하고, 안테나 입사각 조정으로 정반사 다중경로 왜곡을 해결한 과정을 정리합니다."
 thumbnail: "./after-15deg.svg"
 draft: true

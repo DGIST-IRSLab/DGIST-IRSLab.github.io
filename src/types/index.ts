@@ -153,4 +153,11 @@ export interface BlogPostPayload extends BlogManifestItem {
   html: string;
 }
 
+export interface ResolvedBlogAuthor {
+  raw: string;
+  displayName: string;
+  isLabMember: boolean;
+  personId?: string;
+}
+
 

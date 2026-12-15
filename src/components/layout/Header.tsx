@@ -28,6 +28,7 @@ export const Header: React.FC<HeaderProps> = ({ currentPage, onNavigate }) => {
     { id: 'pi', label: 'P.I' },
     { id: 'members', label: 'Members' },
     { id: 'publications', label: 'Publications' },
+    { id: 'blog', label: 'Blog' },
     { id: 'gallery', label: 'Gallery' },
     { id: 'join', label: 'Join Us' },
   ];
@@ -466,7 +467,16 @@ export const Header: React.FC<HeaderProps> = ({ currentPage, onNavigate }) => {
             gap: 4px;
           }
         }
-        @media (min-width: 860px) {
+        @media (min-width: 960px) and (max-width: 1120px) {
+          .desktop-nav {
+            gap: 2px;
+          }
+          .desktop-nav-link {
+            padding: 0.3rem 0.56rem;
+            font-size: 0.89rem;
+          }
+        }
+        @media (min-width: 960px) {
           .desktop-nav {
             display: flex !important;
           }
@@ -474,7 +484,7 @@ export const Header: React.FC<HeaderProps> = ({ currentPage, onNavigate }) => {
             display: none !important;
           }
         }
-        @media (max-width: 859px) {
+        @media (max-width: 959px) {
           .desktop-nav {
             display: none !important;
           }

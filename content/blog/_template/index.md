@@ -2,7 +2,7 @@
 title: "새 기술 블로그 글 제목을 입력하세요"
 date: "2026.12.15"
 authors:
-  - "Seungeun Kim"
+  - "Seungeun Kang"
 summary: "목록 화면과 링크 공유 미리보기에 노출될 한두 문장 요약을 적습니다."
 # thumbnail: "./cover.png"
 draft: true

@@ -3,44 +3,77 @@ import { Header } from './Header';
 import { Footer } from './Footer';
 import { BibtexModal } from '../common/BibtexModal';
 import { trackPageView } from '../../utils/analytics';
+import {
+  formatNavigationTarget,
+  parseAppRoute,
+  type ParsedAppRoute,
+} from '../../utils/blogRouting';
 import type { Publication } from '../../types';
 
 interface AppShellProps {
   children: (props: {
     currentPage: string;
+    blogSlug: string | null;
     onNavigate: (page: string, anchorId?: string) => void;
     onOpenBibtex: (pub: Publication) => void;
   }) => React.ReactNode;
 }
 
 export const AppShell: React.FC<AppShellProps> = ({ children }) => {
-  const [currentPage, setCurrentPage] = useState<string>(() => {
-    const hash = window.location.hash.replace('#', '').split('?')[0];
-    return hash || 'home';
-  });
+  const [route, setRoute] = useState<ParsedAppRoute>(() =>
+    parseAppRoute(
+      window.location.pathname,
+      window.location.hash,
+      import.meta.env.BASE_URL
+    )
+  );
 
   const [activeBibtexPub, setActiveBibtexPub] = useState<Publication | null>(null);
 
-  // Sync with browser back/forward buttons & URL hash
+  // Sync with browser back/forward buttons & URL hash/pathname
   useEffect(() => {
-    const handleHashChange = () => {
-      const hash = window.location.hash.replace('#', '').split('?')[0];
-      if (hash && hash !== currentPage) {
-        setCurrentPage(hash);
-      }
+    const syncRouteFromLocation = () => {
+      const next = parseAppRoute(
+        window.location.pathname,
+        window.location.hash,
+        import.meta.env.BASE_URL
+      );
+      setRoute((prev) =>
+        prev.page === next.page && prev.blogSlug === next.blogSlug ? prev : next
+      );
     };
-    window.addEventListener('hashchange', handleHashChange);
-    return () => window.removeEventListener('hashchange', handleHashChange);
-  }, [currentPage]);
+    window.addEventListener('hashchange', syncRouteFromLocation);
+    window.addEventListener('popstate', syncRouteFromLocation);
+    return () => {
+      window.removeEventListener('hashchange', syncRouteFromLocation);
+      window.removeEventListener('popstate', syncRouteFromLocation);
+    };
+  }, []);
+
+  const routeKey = route.blogSlug
+    ? `${route.page}/${route.blogSlug}`
+    : route.page;
 
   // Track SPA virtual pageviews in Google Analytics 4
   useEffect(() => {
-    trackPageView(currentPage);
-  }, [currentPage]);
+    trackPageView(routeKey);
+  }, [routeKey]);
 
-  const handleNavigate = (page: string, anchorId?: string) => {
-    setCurrentPage(page);
-    window.location.hash = anchorId ? `${page}#${anchorId}` : page;
+  const handleNavigate = (target: string, anchorId?: string) => {
+    const next = formatNavigationTarget(
+      target,
+      import.meta.env.BASE_URL,
+      anchorId,
+      window.location.pathname
+    );
+    setRoute({ page: next.page, blogSlug: next.blogSlug });
+
+    if (next.shouldReplacePathname) {
+      window.history.pushState(null, '', next.url);
+    } else {
+      window.location.hash = next.url.split('#').slice(1).join('#');
+    }
+
     if (anchorId) {
       setTimeout(() => {
         const el = document.getElementById(anchorId);
@@ -63,14 +96,15 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
       }}
     >
       <Header
-        currentPage={currentPage}
+        currentPage={route.page}
         onNavigate={handleNavigate}
       />
 
       <main style={{ flex: 1, display: 'flex', flexDirection: 'column' }}>
-        <div key={currentPage} className="page-transition-wrap">
+        <div key={routeKey} className="page-transition-wrap">
           {children({
-            currentPage,
+            currentPage: route.page,
+            blogSlug: route.blogSlug,
             onNavigate: handleNavigate,
             onOpenBibtex: (pub) => setActiveBibtexPub(pub),
           })}
