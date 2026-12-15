@@ -36,6 +36,9 @@ export function resolveBlogAuthors(authors: string[]): ResolvedBlogAuthor[] {
           displayName: matched.name,
           isLabMember: true,
           personId: matched.id,
+          photo: matched.photo,
+          roleTitle: matched.title,
+          isPI: matched.id === 'jaeho-choi' || matched.role === 'Professor',
         };
       }
       return {

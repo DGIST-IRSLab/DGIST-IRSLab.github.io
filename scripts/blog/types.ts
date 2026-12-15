@@ -11,6 +11,7 @@ export interface CompiledBlogMeta {
   title: string;
   date: string;
   sortKey: string;
+  category?: string;
   authors: string[];
   summary: string;
   thumbnail?: string;

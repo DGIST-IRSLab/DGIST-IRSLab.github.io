@@ -143,6 +143,7 @@ export interface BlogManifestItem {
   slug: string;
   title: string;
   date: string;
+  category?: string;
   authors: string[];
   summary: string;
   thumbnail?: string;
@@ -158,6 +159,9 @@ export interface ResolvedBlogAuthor {
   displayName: string;
   isLabMember: boolean;
   personId?: string;
+  photo?: string;
+  roleTitle?: string;
+  isPI?: boolean;
 }
 
 

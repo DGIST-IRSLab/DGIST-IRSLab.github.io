@@ -211,6 +211,7 @@ interface AssetRewriteContext {
   options: CompileBlogOptions;
   assetMap: Map<string, BlogAssetFile>;
   firstParagraphSummary?: string;
+  codeLanguages: string[];
 }
 
 const sanitizeSchema: SanitizeSchema = {
@@ -257,10 +258,32 @@ const sanitizeSchema: SanitizeSchema = {
   },
 };
 
+function slugifyHeading(text: string, usedIds: Set<string>): string {
+  const base =
+    text
+      .toLowerCase()
+      .trim()
+      .replace(/[^\p{L}\p{N}\s-]/gu, '')
+      .replace(/\s+/g, '-')
+      .replace(/-+/g, '-')
+      .replace(/^-|-$/g, '') || 'section';
+
+  let candidate = base;
+  let counter = 2;
+  while (usedIds.has(candidate)) {
+    candidate = `${base}-${counter}`;
+    counter += 1;
+  }
+  usedIds.add(candidate);
+  return candidate;
+}
+
 function rehypeExtractSummaryAndRewriteAssets() {
   return (tree: Root, file: { data: Record<string, unknown> }) => {
     const ctx = file.data.blogCtx as AssetRewriteContext | undefined;
     if (!ctx) return;
+
+    const usedHeadingIds = new Set<string>();
 
     visit(tree, 'element', (node: Element) => {
       if (!ctx.firstParagraphSummary && node.tagName === 'p') {
@@ -268,6 +291,41 @@ function rehypeExtractSummaryAndRewriteAssets() {
         if (text) {
           ctx.firstParagraphSummary =
             text.length > 160 ? `${text.slice(0, 159).trimEnd()}…` : text;
+        }
+      }
+
+      if (node.tagName === 'h2' || node.tagName === 'h3') {
+        const props = node.properties ?? {};
+        const existingId =
+          typeof props.id === 'string' && props.id.trim() ? props.id.trim() : '';
+        if (existingId) {
+          usedHeadingIds.add(existingId);
+        } else {
+          const headingText = toText(node);
+          props.id = slugifyHeading(headingText, usedHeadingIds);
+          node.properties = props;
+        }
+      }
+
+      if (node.tagName === 'pre') {
+        const codeChild = node.children.find(
+          (child): child is Element =>
+            child.type === 'element' && child.tagName === 'code'
+        );
+        const classList = Array.isArray(codeChild?.properties?.className)
+          ? (codeChild.properties.className as unknown[])
+          : [];
+        const isMath = classList.some(
+          (cls) => cls === 'math-display' || cls === 'language-math'
+        );
+        if (!isMath) {
+          const langClass = classList.find(
+            (cls): cls is string =>
+              typeof cls === 'string' && cls.startsWith('language-')
+          );
+          ctx.codeLanguages.push(
+            langClass ? langClass.slice('language-'.length) : ''
+          );
         }
       }
 
@@ -382,6 +440,70 @@ function remarkPromoteSingleLineDisplayMath() {
   };
 }
 
+function rehypeAttachCodeLanguage() {
+  return (tree: Root, file: { data: Record<string, unknown> }) => {
+    const ctx = file.data.blogCtx as AssetRewriteContext | undefined;
+    if (!ctx) return;
+
+    let idx = 0;
+    visit(tree, 'element', (node: Element, index, parent) => {
+      if (node.tagName !== 'pre' || !parent || typeof index !== 'number') {
+        return;
+      }
+      if (
+        parent.type === 'element' &&
+        Array.isArray(parent.properties?.className) &&
+        (parent.properties.className as unknown[]).includes('blog-code-block')
+      ) {
+        return;
+      }
+
+      const lang = ctx.codeLanguages[idx] ?? '';
+      idx += 1;
+      if (lang) {
+        node.properties = {
+          ...(node.properties ?? {}),
+          'data-language': lang,
+        };
+      }
+
+      const wrapper: Element = {
+        type: 'element',
+        tagName: 'div',
+        properties: { className: ['blog-code-block'] },
+        children: [
+          {
+            type: 'element',
+            tagName: 'div',
+            properties: { className: ['blog-code-topbar'] },
+            children: [
+              {
+                type: 'element',
+                tagName: 'span',
+                properties: { className: ['blog-code-lang'] },
+                children: [{ type: 'text', value: lang || 'code' }],
+              },
+              {
+                type: 'element',
+                tagName: 'button',
+                properties: {
+                  type: 'button',
+                  className: ['blog-code-copy'],
+                  'aria-label': 'Copy code',
+                },
+                children: [{ type: 'text', value: 'Copy' }],
+              },
+            ],
+          },
+          node,
+        ],
+      };
+
+      parent.children[index] = wrapper;
+    });
+  };
+}
+
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 let processorPromise: Promise<any> | null = null;
 
@@ -405,6 +527,7 @@ function getMarkdownProcessor() {
           },
           defaultColor: false,
         })
+        .use(rehypeAttachCodeLanguage)
         .use(rehypeStringify)
     );
   }
@@ -427,6 +550,10 @@ export async function compileSinglePost(
     typeof frontmatter.title === 'string' && frontmatter.title.trim()
       ? frontmatter.title.trim()
       : slug;
+  const category =
+    typeof frontmatter.category === 'string' && frontmatter.category.trim()
+      ? frontmatter.category.trim()
+      : undefined;
   const authors = normalizeAuthors(frontmatter.authors ?? frontmatter.author);
   const draft = Boolean(frontmatter.draft);
 
@@ -449,6 +576,7 @@ export async function compileSinglePost(
     slug,
     options,
     assetMap,
+    codeLanguages: [],
   };
 
   const processor = await getMarkdownProcessor();
@@ -468,6 +596,7 @@ export async function compileSinglePost(
     title,
     date,
     sortKey,
+    category,
     authors,
     summary,
     thumbnail,

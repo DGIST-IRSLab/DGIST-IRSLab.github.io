@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 300" fill="none">
+  <rect width="520" height="300" fill="#0b1120"/>
+  <g stroke="#1e293b" stroke-width="1">
+    <line x1="56" y1="48" x2="56" y2="248"/>
+    <line x1="56" y1="248" x2="484" y2="248"/>
+    <line x1="56" y1="114" x2="484" y2="114" stroke-dasharray="4 4"/>
+    <line x1="56" y1="180" x2="484" y2="180" stroke-dasharray="4 4"/>
+  </g>
+  <path d="M56 236 L138 231 L224 233 L254 64 L284 233 L484 236" stroke="#1791FF" stroke-width="2.6" stroke-linejoin="round"/>
+  <circle cx="254" cy="64" r="4.5" fill="#47FFFF"/>
+  <text x="56" y="32" fill="#e2e8f0" font-family="IBM Plex Mono, ui-monospace, monospace" font-size="12.5" font-weight="600">OBLIQUE MOUNT (15° TILT): CLEAN TARGET PEAK</text>
+  <text x="266" y="68" fill="#47FFFF" font-family="IBM Plex Mono, ui-monospace, monospace" font-size="10.5">Target @ 1.8 m (+9.4 dB SNR)</text>
+  <text x="56" y="272" fill="#64748b" font-family="IBM Plex Mono, ui-monospace, monospace" font-size="10.5">Range Bin (m) →</text>
+</svg>

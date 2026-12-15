@@ -193,6 +193,34 @@ x = np.fft.fft([1, 2, 3])
     expect(post.html).toContain('-11.8 dB');
     expect(post.html).toContain('class="katex"');
     expect(post.html).toContain('--shiki-dark');
+    expect(post.html).toContain('data-language="python"');
+  });
+
+  it('assigns deterministic heading ids to h2 and h3 elements and preserves optional category frontmatter', async () => {
+    const root = makeTempBlogRoot();
+    writePost(
+      root,
+      '2026-12-15-headings',
+      `---
+title: "Heading Anchor Test"
+date: "2026.12.15"
+category: "Dataset Engineering"
+---
+## 1. Specular Reflection Analysis
+
+### 1.1 Grazing Angle Setup
+`
+    );
+
+    const [post] = await compileAllPosts({
+      blogRoot: root,
+      basePath: '/',
+      mode: 'build',
+    });
+
+    expect(post.category).toBe('Dataset Engineering');
+    expect(post.html).toContain('id="1-specular-reflection-analysis"');
+    expect(post.html).toContain('id="11-grazing-angle-setup"');
   });
 
   it('strips <script> and inline event handlers while keeping <div class="blog-grid-2">, <figure>, and <video>', async () => {

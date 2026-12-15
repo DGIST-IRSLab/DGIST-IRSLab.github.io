@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 300" fill="none">
+  <rect width="520" height="300" fill="#0b1120"/>
+  <g stroke="#1e293b" stroke-width="1">
+    <line x1="56" y1="48" x2="56" y2="248"/>
+    <line x1="56" y1="248" x2="484" y2="248"/>
+    <line x1="56" y1="114" x2="484" y2="114" stroke-dasharray="4 4"/>
+    <line x1="56" y1="180" x2="484" y2="180" stroke-dasharray="4 4"/>
+  </g>
+  <path d="M56 236 L104 233 L138 66 L166 226 L222 216 L254 106 L282 228 L334 152 L362 234 L484 236" stroke="#f87171" stroke-width="2.4" stroke-linejoin="round"/>
+  <circle cx="138" cy="66" r="4" fill="#fca5a5"/>
+  <circle cx="334" cy="152" r="4" fill="#fca5a5"/>
+  <text x="56" y="32" fill="#e2e8f0" font-family="IBM Plex Mono, ui-monospace, monospace" font-size="12.5" font-weight="600">NORMAL INCIDENCE (0°): SPECULAR SPIKE + GHOST</text>
+  <text x="148" y="70" fill="#fca5a5" font-family="IBM Plex Mono, ui-monospace, monospace" font-size="10.5">Glass surface (0.6 m)</text>
+  <text x="344" y="155" fill="#fca5a5" font-family="IBM Plex Mono, ui-monospace, monospace" font-size="10.5">Internal bounce ghost</text>
+  <text x="56" y="272" fill="#64748b" font-family="IBM Plex Mono, ui-monospace, monospace" font-size="10.5">Range Bin (m) →</text>
+</svg>

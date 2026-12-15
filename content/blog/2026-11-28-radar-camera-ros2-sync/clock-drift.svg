@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 300" fill="none">
+  <rect width="520" height="300" fill="#0f172a"/>
+  <g stroke="#1e293b" stroke-width="1">
+    <line x1="58" y1="54" x2="58" y2="244"/>
+    <line x1="58" y1="244" x2="480" y2="244"/>
+    <line x1="58" y1="149" x2="480" y2="149" stroke-dasharray="4 4"/>
+  </g>
+  <line x1="58" y1="226" x2="466" y2="76" stroke="#f87171" stroke-width="2.2" stroke-dasharray="6 4"/>
+  <path d="M58 225 L128 221 L198 226 L268 223 L338 225 L408 222 L466 224" stroke="#47FFFF" stroke-width="2.5"/>
+  <text x="58" y="34" fill="#e2e8f0" font-family="IBM Plex Mono, ui-monospace, monospace" font-size="12.5" font-weight="600">RADAR–RGB CLOCK SKEW OVER 45-MIN CAPTURE</text>
+  <text x="292" y="96" fill="#fca5a5" font-family="IBM Plex Mono, ui-monospace, monospace" font-size="10.5">Raw USB arrival (+41.6 ms drift)</text>
+  <text x="278" y="210" fill="#47FFFF" font-family="IBM Plex Mono, ui-monospace, monospace" font-size="10.5">Online skew-corrected (&lt; 1.2 ms)</text>
+</svg>

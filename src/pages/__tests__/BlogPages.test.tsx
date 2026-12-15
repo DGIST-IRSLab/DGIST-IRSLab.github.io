@@ -12,37 +12,39 @@ afterEach(() => {
 const samplePosts: BlogManifestItem[] = [
   {
     slug: 'rf-penetration',
-    title: 'mmWave 재질별 투과 특성과 실험 셋업 개선',
+    title: 'What Breaks When Collecting Through-Wall mmWave Datasets',
     date: '2026.12.15',
+    category: 'Dataset Engineering',
     authors: ['Seungeun Kang', 'External Guest'],
-    summary: '유리·합판 투과 신호 감쇠 비교 기록',
+    summary: 'Measuring specular saturation and multipath ghosts across drywall, plywood, and double-pane glass.',
     thumbnail: '/blog-assets/rf-penetration/after.svg',
     draft: true,
   },
   {
     slug: 'sync-drift',
-    title: '레이더-카메라 타임스탬프 드리프트 보정',
+    title: 'Eliminating Timestamp Drift in Long-Horizon Radar-Camera Captures',
     date: '2026.11.28',
+    category: 'Multimodal Systems',
     authors: ['Jae-Ho Choi'],
-    summary: '장시간 수집 프레임 밀림 보정 노트',
+    summary: 'Software clock-skew compensation for continuous ROS 2 recordings without hardware triggers.',
     draft: false,
   },
 ];
 
 describe('BlogPage', () => {
-  it('renders a quiet empty state when 0 posts exist without filter bars, search inputs, or badges', () => {
+  it('renders a quiet English empty state when 0 posts exist without filter bars, search inputs, or pill badges', () => {
     const onNavigate = vi.fn();
     const { container } = render(
       <BlogPage onNavigate={onNavigate} postsOverride={[]} />
     );
 
-    expect(screen.getByRole('heading', { name: 'Blog' })).toBeTruthy();
-    expect(screen.getByText('아직 게시된 글이 없습니다.')).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'Tech Blog' })).toBeTruthy();
+    expect(screen.getByText('No posts published yet.')).toBeTruthy();
     expect(container.querySelector('input[type="search"]')).toBeNull();
     expect(container.querySelector('.pub-badge')).toBeNull();
   });
 
-  it('renders figure and no-figure rows, bolds IRS Lab authors, marks drafts, and omits AI-blog cliches', () => {
+  it('renders figure and no-figure rows, author portraits from people.ts, and draft markers', () => {
     const onNavigate = vi.fn();
     const { container } = render(
       <BlogPage onNavigate={onNavigate} postsOverride={samplePosts} />
@@ -52,7 +54,10 @@ describe('BlogPage', () => {
     expect(entries).toHaveLength(2);
     expect(entries[0].classList.contains('has-figure')).toBe(true);
     expect(entries[1].classList.contains('no-figure')).toBe(true);
-    expect(entries[1].querySelector('img')).toBeNull();
+    expect(entries[1].querySelector('.blog-figure-slot')).toBeNull();
+
+    const authorPortraits = container.querySelectorAll('.blog-author-portrait');
+    expect(authorPortraits.length).toBeGreaterThanOrEqual(2);
 
     const boldAuthors = Array.from(
       container.querySelectorAll('.blog-author-lab')
@@ -61,8 +66,7 @@ describe('BlogPage', () => {
     expect(boldAuthors).toContain('Jae-Ho Choi');
     expect(boldAuthors).not.toContain('External Guest');
 
-    expect(screen.getByText('[Draft]')).toBeTruthy();
-    expect(container.textContent).not.toContain('min read');
+    expect(screen.getAllByText('DRAFT').length).toBeGreaterThanOrEqual(1);
 
     fireEvent.click(entries[0]);
     expect(onNavigate).toHaveBeenCalledWith('blog/rf-penetration');
@@ -70,14 +74,15 @@ describe('BlogPage', () => {
 });
 
 describe('BlogPostPage', () => {
-  it('loads post HTML, navigates back and to adjacent posts, and opens/closes the figure zoom modal on image click', async () => {
+  it('renders English article header with clickable lab author cards, post HTML, adjacent links, and figure zoom modal', async () => {
     const onNavigate = vi.fn();
     const payload: BlogPostPayload = {
       ...samplePosts[0],
-      html: `<p>본문 단락입니다.</p>
-<table><thead><tr><th>재질</th><th>감쇠</th></tr></thead><tbody><tr><td>유리</td><td>-11.8 dB</td></tr></tbody></table>
-<figure><img src="/blog-assets/rf-penetration/after.svg" alt="15도 틸팅 스펙트럼" /><figcaption>Fig 1</figcaption></figure>
-<pre class="shiki"><code>clean = raw - clutter</code></pre>`,
+      html: `<h2 id="1-measured-attenuation">1. Measured Attenuation</h2>
+<p>Body paragraph.</p>
+<table><thead><tr><th>Material</th><th>Loss</th></tr></thead><tbody><tr><td>Double Glass</td><td>-11.8 dB</td></tr></tbody></table>
+<figure><img src="/blog-assets/rf-penetration/after.svg" alt="15 deg tilt spectrum" /><figcaption>Fig 1</figcaption></figure>
+<div class="blog-code-block"><div class="blog-code-topbar"><span class="blog-code-lang">python</span><button type="button" class="blog-code-copy" aria-label="Copy code">Copy</button></div><pre class="shiki" data-language="python"><code>clean = raw - clutter</code></pre></div>`,
     };
 
     render(
@@ -92,15 +97,21 @@ describe('BlogPostPage', () => {
     await waitFor(() => {
       expect(
         screen.getByRole('heading', {
-          name: /mmWave 재질별 투과 특성과 실험 셋업 개선/,
+          name: /What Breaks When Collecting Through-Wall mmWave Datasets/,
         })
       ).toBeTruthy();
     });
 
     expect(screen.getByText('-11.8 dB')).toBeTruthy();
+    expect(screen.getByText('Integrated M.S./Ph.D. Student')).toBeTruthy();
+    expect(screen.getByText('python')).toBeTruthy();
+
+    // Clicking lab author card navigates to Members anchor
+    fireEvent.click(screen.getByRole('button', { name: /Seungeun Kang/i }));
+    expect(onNavigate).toHaveBeenCalledWith('members', 'seungeun-kang');
 
     // Click prose image -> opens fullscreen lightbox portal
-    const proseImg = screen.getByAltText('15도 틸팅 스펙트럼');
+    const proseImg = screen.getByAltText('15 deg tilt spectrum');
     fireEvent.click(proseImg);
     expect(screen.getByRole('dialog')).toBeTruthy();
 
@@ -111,13 +122,13 @@ describe('BlogPostPage', () => {
     // Adjacent post navigation
     fireEvent.click(
       screen.getByRole('button', {
-        name: /레이더-카메라 타임스탬프 드리프트 보정/,
+        name: /Eliminating Timestamp Drift in Long-Horizon Radar-Camera Captures/,
       })
     );
     expect(onNavigate).toHaveBeenCalledWith('blog/sync-drift');
 
-    // Back to Blog list
-    fireEvent.click(screen.getByRole('button', { name: /Blog/ }));
+    // Back to Tech Blog list
+    fireEvent.click(screen.getByRole('button', { name: /All Posts/i }));
     expect(onNavigate).toHaveBeenCalledWith('blog');
   });
 
