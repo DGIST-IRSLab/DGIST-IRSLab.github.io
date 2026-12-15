@@ -3,6 +3,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import react from '@vitejs/plugin-react';
 import { defineConfig, type Plugin } from 'vite';
+import { blogPlugin } from './scripts/vite-plugin-blog.ts';
 
 const GALLERY_VIRTUAL_ID = 'virtual:gallery-manifest';
 const RESOLVED_GALLERY_VIRTUAL_ID = `\0${GALLERY_VIRTUAL_ID}`;
@@ -75,6 +76,6 @@ function getBasePath(): string {
 
 // https://vite.dev/config/
 export default defineConfig({
-  plugins: [react(), galleryManifestPlugin()],
+  plugins: [react(), galleryManifestPlugin(), blogPlugin()],
   base: getBasePath(),
 });

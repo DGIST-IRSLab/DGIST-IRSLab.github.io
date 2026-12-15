@@ -139,3 +139,18 @@ export interface GalleryFolder extends GalleryFolderItem {
   }[];
 }
 
+export interface BlogManifestItem {
+  slug: string;
+  title: string;
+  date: string;
+  authors: string[];
+  summary: string;
+  thumbnail?: string;
+  draft: boolean;
+}
+
+export interface BlogPostPayload extends BlogManifestItem {
+  html: string;
+}
+
+
