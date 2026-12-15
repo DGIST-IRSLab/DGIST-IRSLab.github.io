@@ -11,7 +11,7 @@ declare module 'virtual:blog-manifest' {
 declare module 'virtual:blog-posts' {
   const loaders: Record<
     string,
-    () => Promise<{ default: import('./types').BlogPostPayload }>
+    (() => Promise<{ default: import('./types').BlogPostPayload | null }>) | undefined
   >;
   export default loaders;
 }

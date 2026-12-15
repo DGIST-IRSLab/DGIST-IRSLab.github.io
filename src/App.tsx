@@ -8,12 +8,14 @@ import { PeoplePage } from './pages/PeoplePage';
 import { PIPage } from './pages/PIPage';
 import { GalleryPage } from './pages/GalleryPage';
 import { JoinUsPage } from './pages/JoinUsPage';
+import { BlogPage } from './pages/BlogPage';
+import { BlogPostPage } from './pages/BlogPostPage';
 
 export const App: React.FC = () => {
   return (
     <ThemeProvider>
       <AppShell>
-        {({ currentPage, onNavigate, onOpenBibtex }) => {
+        {({ currentPage, blogSlug, onNavigate, onOpenBibtex }) => {
           switch (currentPage) {
             case 'research':
               return <ResearchPage onNavigate={onNavigate} />;
@@ -25,6 +27,12 @@ export const App: React.FC = () => {
               return <PeoplePage onNavigate={onNavigate} />;
             case 'publications':
               return <PublicationsPage onOpenBibtex={onOpenBibtex} />;
+            case 'blog':
+              return blogSlug ? (
+                <BlogPostPage slug={blogSlug} onNavigate={onNavigate} />
+              ) : (
+                <BlogPage onNavigate={onNavigate} />
+              );
             case 'gallery':
               return <GalleryPage />;
             case 'join':
