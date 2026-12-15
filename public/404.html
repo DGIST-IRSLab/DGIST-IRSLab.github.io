@@ -9,9 +9,12 @@
         var search = window.location.search || '';
         var hash = window.location.hash || '';
 
-        // Match routes
+        // Match routes (check /blog first so slugs like /blog/pipeline-* don't match /pi)
         var route = 'home';
-        if (path.indexOf('/team/jaeho') !== -1 || path.indexOf('/professor') !== -1 || path.indexOf('/pi') !== -1) {
+        if (/\/blog(?:\/|$)/.test(path)) {
+          var blogMatch = path.match(/\/blog(?:\/([^/?#]+))?/);
+          route = blogMatch && blogMatch[1] ? 'blog/' + blogMatch[1] : 'blog';
+        } else if (path.indexOf('/team/jaeho') !== -1 || path.indexOf('/professor') !== -1 || path.indexOf('/pi') !== -1) {
           route = 'pi';
         } else if (path.indexOf('/team') !== -1 || path.indexOf('/people') !== -1 || path.indexOf('/members') !== -1) {
           route = 'members';
@@ -21,9 +24,6 @@
           route = 'publications';
         } else if (path.indexOf('/gallery') !== -1) {
           route = 'gallery';
-        } else if (path.indexOf('/blog') !== -1) {
-          var blogMatch = path.match(/\/blog(?:\/([^/?#]+))?/);
-          route = blogMatch && blogMatch[1] ? 'blog/' + blogMatch[1] : 'blog';
         } else if (path.indexOf('/vacancies') !== -1 || path.indexOf('/join') !== -1) {
           route = 'join';
         }

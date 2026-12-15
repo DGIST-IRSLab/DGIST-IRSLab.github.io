@@ -34,7 +34,7 @@ date: "2026.12.15"              # YYYY.MM.DD 또는 YYYY-MM-DD
 authors:
   - "Seungeun Kang"
 summary: "목록에 표시될 1~2문장 요약 (생략 시 본문 첫 문단 자동 추출)"
-thumbnail: "./main-figure.png"  # 선택사항. 지정 시 목록 우측 16:10 Figure 및 링크 공유 미리보기로 사용
+thumbnail: "./main-figure.png"  # 선택사항. 목록 우측 Figure 및 링크 공유 미리보기(카톡/슬랙 OG 호환을 위해 PNG/JPG/WebP 권장)
 slug: "custom-url-slug"         # 선택사항. 생략 시 폴더명에서 앞 날짜를 뺀 이름 사용
 draft: false                    # true면 로컬(npm run dev)에서만 미리보기 노출
 ---

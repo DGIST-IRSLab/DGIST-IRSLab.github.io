@@ -1,4 +1,6 @@
 import { describe, expect, it } from 'vitest';
+import { trackPageView } from '../analytics';
+import { assetUrl } from '../asset';
 import { resolveBlogAuthors } from '../blogAuthors';
 import { formatNavigationTarget, parseAppRoute } from '../blogRouting';
 
@@ -102,5 +104,34 @@ describe('blogRouting', () => {
       url: '/#blog/mmwave-penetration',
       shouldReplacePathname: false,
     });
+  });
+
+  it('does not double-prefix baseUrl in assetUrl when path already begins with baseUrl', () => {
+    expect(
+      assetUrl('/lab/blog-assets/rf-test/after.svg', '/lab/')
+    ).toBe('/lab/blog-assets/rf-test/after.svg');
+    expect(assetUrl('/images/logo.png', '/lab/')).toBe('/lab/images/logo.png');
+  });
+
+  it('updates document.title for blog index and blog/<slug> routes in trackPageView', () => {
+    const prevWindow = globalThis.window;
+    const prevDocument = globalThis.document;
+    const mockDoc = { title: '' } as Document;
+    const mockWin = {
+      location: { hostname: 'localhost', search: '', origin: 'http://localhost' },
+    } as unknown as Window & typeof globalThis;
+    globalThis.window = mockWin;
+    globalThis.document = mockDoc;
+
+    try {
+      trackPageView('blog');
+      expect(mockDoc.title).toBe('Blog — IRS Lab @ DGIST');
+
+      trackPageView('blog/unknown-post');
+      expect(mockDoc.title).toBe('Blog — IRS Lab @ DGIST');
+    } finally {
+      globalThis.window = prevWindow;
+      globalThis.document = prevDocument;
+    }
   });
 });

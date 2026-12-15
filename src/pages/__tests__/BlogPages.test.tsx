@@ -120,4 +120,37 @@ describe('BlogPostPage', () => {
     fireEvent.click(screen.getByRole('button', { name: /Blog/ }));
     expect(onNavigate).toHaveBeenCalledWith('blog');
   });
+
+  it('prevents top-level hash navigation on in-post #anchor links and skips lightbox on linked images', async () => {
+    const onNavigate = vi.fn();
+    const payload: BlogPostPayload = {
+      ...samplePosts[0],
+      html: `<p><a href="#fn-1" id="fnref-1">[1]</a></p>
+<p><a href="https://example.com"><img src="/blog-assets/rf-penetration/after.svg" alt="외부 링크 이미지" /></a></p>
+<div id="fn-1">각주 본문</div>`,
+    };
+
+    render(
+      <BlogPostPage
+        slug="rf-penetration"
+        onNavigate={onNavigate}
+        postsOverride={samplePosts}
+        loaderOverride={() => Promise.resolve({ default: payload })}
+      />
+    );
+
+    const footnoteLink = await screen.findByText('[1]');
+    const clickEvent = new MouseEvent('click', {
+      bubbles: true,
+      cancelable: true,
+    });
+    footnoteLink.dispatchEvent(clickEvent);
+    expect(clickEvent.defaultPrevented).toBe(true);
+
+    // Linked image should NOT open the zoom modal
+    const linkedImg = screen.getByAltText('외부 링크 이미지');
+    linkedImg.closest('a')?.addEventListener('click', (ev) => ev.preventDefault());
+    fireEvent.click(linkedImg);
+    expect(screen.queryByRole('dialog')).toBeNull();
+  });
 });

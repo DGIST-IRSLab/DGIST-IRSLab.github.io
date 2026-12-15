@@ -138,7 +138,26 @@ export const BlogPostPage: React.FC<BlogPostPageProps> = ({
 
   const handleProseClick = (e: React.MouseEvent<HTMLDivElement>) => {
     const target = e.target as HTMLElement | null;
-    if (target && target.tagName === 'IMG') {
+    if (!target) return;
+
+    const anchor = target.closest('a');
+    if (anchor) {
+      const href = anchor.getAttribute('href') || '';
+      if (href.startsWith('#') && href.length > 1) {
+        e.preventDefault();
+        let targetId = href.slice(1);
+        try {
+          targetId = decodeURIComponent(targetId);
+        } catch {
+          // keep raw id
+        }
+        const el = document.getElementById(targetId);
+        el?.scrollIntoView?.({ behavior: 'smooth' });
+      }
+      return;
+    }
+
+    if (target.tagName === 'IMG') {
       const img = target as HTMLImageElement;
       if (img.src) {
         setLightboxImage({

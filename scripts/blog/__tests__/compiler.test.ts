@@ -289,4 +289,148 @@ date: "2026.12.15"
       '<loc>https://dgist-irslab.github.io/blog/rf-penetration</loc>'
     );
   });
+
+  it('renders single-line $$...$$ paragraphs as katex-display block math', async () => {
+    const root = makeTempBlogRoot();
+    writePost(
+      root,
+      '2026-12-15-single-line-math',
+      `---
+title: "Single line display math"
+date: "2026.12.15"
+---
+$$\\theta = 15^\\circ$$
+`
+    );
+
+    const [post] = await compileAllPosts({
+      blogRoot: root,
+      basePath: '/',
+      mode: 'build',
+    });
+
+    expect(post.html).toContain('katex-display');
+  });
+
+  it('preserves literal $& and $$ in OG meta tags and sanitizes slashes/.. in frontmatter.slug', async () => {
+    const root = makeTempBlogRoot();
+    writePost(
+      root,
+      '2026-12-15-slug-check',
+      `---
+title: "수식 $$P_r$$ 및 $& 패턴 검증"
+date: "2026.12.15"
+slug: "../nested/bad-slug"
+summary: "요약에 $$x$$ 와 $& 가 포함됨"
+---
+본문입니다.
+`
+    );
+
+    const [post] = await compileAllPosts({
+      blogRoot: root,
+      basePath: '/',
+      mode: 'build',
+    });
+
+    expect(post.slug).not.toContain('/');
+    expect(post.slug).not.toContain('..');
+
+    const template = `<!doctype html><html><head>
+      <title>Default</title>
+      <meta name="description" content="Default" />
+      <link rel="canonical" href="https://dgist-irslab.github.io/" />
+      <meta property="og:type" content="website" />
+      <meta property="og:title" content="Default" />
+      <meta property="og:description" content="Default" />
+      <meta property="og:url" content="https://dgist-irslab.github.io/" />
+      <meta name="twitter:title" content="Default" />
+      <meta name="twitter:description" content="Default" />
+    </head><body></body></html>`;
+
+    const ogHtml = buildPostOgHtml(
+      template,
+      post,
+      'https://dgist-irslab.github.io',
+      '/'
+    );
+    expect(ogHtml).toContain('수식 $$P_r$$ 및 $&amp; 패턴 검증 — IRS Lab @ DGIST');
+    expect(ogHtml).toContain('content="요약에 $$x$$ 와 $&amp; 가 포함됨"');
+  });
+
+  it('resolves NFC markdown references against NFD Korean filenames on disk', async () => {
+    const root = makeTempBlogRoot();
+    const nfdFilename = '스크린샷.png'.normalize('NFD');
+    const nfcReference = './' + '스크린샷.png'.normalize('NFC');
+    // Spy on fs.existsSync / readdirSync so the test proves NFC<->NFD matching even on case/norm-insensitive macOS APFS
+    writePost(
+      root,
+      '2026-12-15-nfd-test',
+      `---
+title: "NFD 테스트"
+date: "2026.12.15"
+thumbnail: "${nfcReference}"
+---
+![캡처](${nfcReference})
+`,
+      {
+        [nfdFilename]: Buffer.from('png'),
+      }
+    );
+
+    const postDir = path.join(root, '2026-12-15-nfd-test');
+    const realExistsSync = fs.existsSync;
+    const existsSpy = (p: fs.PathLike): boolean => {
+      const str = String(p);
+      if (str.startsWith(postDir + path.sep) && str.endsWith('.png')) {
+        const base = path.basename(str);
+        return base === nfdFilename && realExistsSync(p);
+      }
+      return realExistsSync(p);
+    };
+    fs.existsSync = existsSpy as typeof fs.existsSync;
+    try {
+      const [post] = await compileAllPosts({
+        blogRoot: root,
+        basePath: '/',
+        mode: 'build',
+      });
+      expect(post.assets).toHaveLength(1);
+      expect(post.thumbnail).toContain('/blog-assets/nfd-test/');
+    } finally {
+      fs.existsSync = realExistsSync;
+    }
+  });
+
+  it('does not let excluded draft: true posts steal slugs from published posts in build mode', async () => {
+    const root = makeTempBlogRoot();
+    writePost(
+      root,
+      '2026-12-01-rf-dataset',
+      `---
+title: "Old Draft"
+date: "2026.12.01"
+draft: true
+---
+Draft`
+    );
+    writePost(
+      root,
+      '2026-12-15-rf-dataset',
+      `---
+title: "Published Post"
+date: "2026.12.15"
+draft: false
+---
+Published`
+    );
+
+    const posts = await compileAllPosts({
+      blogRoot: root,
+      basePath: '/',
+      mode: 'build',
+    });
+    expect(posts).toHaveLength(1);
+    expect(posts[0].slug).toBe('rf-dataset');
+  });
 });

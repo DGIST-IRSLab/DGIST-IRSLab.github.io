@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import vm from 'node:vm';
 import { build } from 'vite';
 import { afterEach, describe, expect, it } from 'vitest';
 import { blogPlugin } from '../../vite-plugin-blog.ts';
@@ -197,6 +198,40 @@ UNIQUE_POST_BODY_MARKER_9812
     expect(filesWithManifest.length).toBeGreaterThanOrEqual(1);
     expect(filesWithBody[0]).not.toBe(
       filesWithManifest.find((f) => f.startsWith('index-'))
+    );
+  });
+
+  it('routes /blog/pipeline-calibration and /blog/people-radar to #blog/<slug> in public/404.html', () => {
+    const html = fs.readFileSync(
+      path.resolve(process.cwd(), 'public/404.html'),
+      'utf8'
+    );
+    const scriptMatch = html.match(/<script>([\s\S]*?)<\/script>/i);
+    expect(scriptMatch).toBeTruthy();
+
+    const run404 = (pathname: string): string => {
+      let replaced = '';
+      const sandbox = {
+        window: {
+          location: {
+            pathname,
+            search: '',
+            hash: '',
+            replace: (target: string) => {
+              replaced = target;
+            },
+          },
+        },
+      };
+      vm.runInNewContext(scriptMatch![1], sandbox);
+      return replaced;
+    };
+
+    expect(run404('/blog/pipeline-calibration')).toBe(
+      '/#blog/pipeline-calibration'
+    );
+    expect(run404('/blog/people-counting-radar')).toBe(
+      '/#blog/people-counting-radar'
     );
   });
 });

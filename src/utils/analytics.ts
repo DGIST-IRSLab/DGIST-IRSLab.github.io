@@ -1,3 +1,5 @@
+import blogManifest from 'virtual:blog-manifest';
+
 export const GA_MEASUREMENT_ID = 'G-P29M4YY9Z0';
 
 declare global {
@@ -38,6 +40,10 @@ const PAGE_METADATA: Record<string, { path: string; title: string }> = {
     path: '/publications',
     title: 'Publications — IRS Lab @ DGIST',
   },
+  blog: {
+    path: '/blog',
+    title: 'Blog — IRS Lab @ DGIST',
+  },
   gallery: {
     path: '/gallery',
     title: 'Gallery — IRS Lab @ DGIST',
@@ -62,8 +68,25 @@ function isLocalhost(): boolean {
 export function trackPageView(rawPage: string): void {
   if (typeof window === 'undefined') return;
 
-  const normalizedKey = rawPage.split('#')[0].split('?')[0].trim().toLowerCase() || 'home';
-  const meta = PAGE_METADATA[normalizedKey] ?? PAGE_METADATA.home;
+  const rawRoute = rawPage.split('#')[0].split('?')[0].trim();
+  const normalizedKey = rawRoute.toLowerCase() || 'home';
+
+  let meta = PAGE_METADATA[normalizedKey];
+  if (!meta && normalizedKey.startsWith('blog/')) {
+    const rawSlug = rawRoute.slice('blog/'.length).replace(/\/+$/, '').trim();
+    const matchedPost = blogManifest.find(
+      (post) => post.slug.toLowerCase() === rawSlug.toLowerCase()
+    );
+    meta = {
+      path: `/blog/${matchedPost?.slug ?? rawSlug}`,
+      title: matchedPost
+        ? `${matchedPost.title} — IRS Lab @ DGIST`
+        : PAGE_METADATA.blog.title,
+    };
+  }
+  if (!meta) {
+    meta = PAGE_METADATA.home;
+  }
 
   document.title = meta.title;
 

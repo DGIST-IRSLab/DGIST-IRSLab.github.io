@@ -67,6 +67,14 @@ function normalizeDate(
   };
 }
 
+function sanitizeSlugSegment(raw: string): string {
+  return raw
+    .replace(/\.\.+/g, '')
+    .replace(/[\\/]+/g, '-')
+    .replace(/-+/g, '-')
+    .replace(/^[-.\s]+|[-.\s]+$/g, '');
+}
+
 function deriveSlug(
   rawSlug: unknown,
   folderName: string,
@@ -74,15 +82,19 @@ function deriveSlug(
 ): string {
   let candidate = '';
   if (typeof rawSlug === 'string' && rawSlug.trim()) {
-    candidate = rawSlug.trim();
-  } else {
-    candidate = folderName.replace(/^\d{4}[-.]\d{2}[-.]\d{2}-/, '').trim();
+    candidate = sanitizeSlugSegment(rawSlug.trim());
   }
   if (!candidate) {
-    candidate = folderName;
+    candidate = sanitizeSlugSegment(
+      folderName.replace(/^\d{4}[-.]\d{2}[-.]\d{2}-/, '').trim()
+    );
+  }
+  if (!candidate) {
+    candidate = sanitizeSlugSegment(folderName) || 'post';
   }
   if (usedSlugs.has(candidate)) {
-    candidate = folderName;
+    const fallback = sanitizeSlugSegment(folderName) || `${candidate}-2`;
+    candidate = usedSlugs.has(fallback) ? `${fallback}-${usedSlugs.size + 1}` : fallback;
   }
   usedSlugs.add(candidate);
   return candidate;
@@ -135,18 +147,21 @@ function resolveCoLocatedAsset(
   if (!cleanRef) return rawUrl;
 
   const folderRoot = path.resolve(folderPath);
-  const candidates = [cleanRef];
+  const candidateSet = new Set<string>();
   try {
     const decoded = decodeURIComponent(cleanRef);
-    if (decoded !== cleanRef) {
-      candidates.unshift(decoded);
-    }
+    candidateSet.add(decoded);
+    candidateSet.add(decoded.normalize('NFC'));
+    candidateSet.add(decoded.normalize('NFD'));
   } catch {
     // keep raw candidate
   }
+  candidateSet.add(cleanRef);
+  candidateSet.add(cleanRef.normalize('NFC'));
+  candidateSet.add(cleanRef.normalize('NFD'));
 
   let resolvedAbs: string | null = null;
-  for (const candidate of candidates) {
+  for (const candidate of candidateSet) {
     const attempt = path.resolve(folderRoot, candidate);
     if (
       (attempt === folderRoot || attempt.startsWith(folderRoot + path.sep)) &&
@@ -210,10 +225,7 @@ const sanitizeSchema: SanitizeSchema = {
   ],
   attributes: {
     ...defaultSchema.attributes,
-    code: [
-      ...(defaultSchema.attributes?.code ?? []),
-      ['className', /^language-/, 'math-inline', 'math-display'],
-    ],
+    code: [['className', /^language-/, 'math-inline', 'math-display']],
     div: [...(defaultSchema.attributes?.div ?? []), 'className'],
     span: [...(defaultSchema.attributes?.span ?? []), 'className'],
     figure: ['className'],
@@ -313,6 +325,63 @@ function rehypeExtractSummaryAndRewriteAssets() {
   };
 }
 
+interface MdastLikeNode {
+  type: string;
+  value?: string;
+  children?: MdastLikeNode[];
+  data?: Record<string, unknown>;
+  position?: {
+    start?: { offset?: number };
+    end?: { offset?: number };
+  };
+}
+
+function remarkPromoteSingleLineDisplayMath() {
+  return (rawTree: unknown, file: { value?: unknown }) => {
+    const tree = rawTree as MdastLikeNode;
+    const source = typeof file.value === 'string' ? file.value : '';
+    if (!Array.isArray(tree.children)) return;
+
+    for (let i = 0; i < tree.children.length; i++) {
+      const node = tree.children[i];
+      if (
+        node.type === 'paragraph' &&
+        Array.isArray(node.children) &&
+        node.children.length === 1 &&
+        node.children[0].type === 'inlineMath'
+      ) {
+        const inlineNode = node.children[0];
+        const startOffset = inlineNode.position?.start?.offset;
+        const endOffset = inlineNode.position?.end?.offset;
+        const rawSlice =
+          typeof startOffset === 'number' && typeof endOffset === 'number'
+            ? source.slice(startOffset, endOffset)
+            : '';
+
+        if (rawSlice.startsWith('$$') && rawSlice.endsWith('$$') && rawSlice.length >= 5) {
+          tree.children[i] = {
+            type: 'math',
+            value: inlineNode.value ?? '',
+            data: {
+              hName: 'pre',
+              hChildren: [
+                {
+                  type: 'element',
+                  tagName: 'code',
+                  properties: {
+                    className: ['language-math', 'math-display'],
+                  },
+                  children: [{ type: 'text', value: inlineNode.value ?? '' }],
+                },
+              ],
+            },
+          };
+        }
+      }
+    }
+  };
+}
+
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 let processorPromise: Promise<any> | null = null;
 
@@ -323,6 +392,7 @@ function getMarkdownProcessor() {
         .use(remarkParse)
         .use(remarkGfm)
         .use(remarkMath)
+        .use(remarkPromoteSingleLineDisplayMath)
         .use(remarkRehype, { allowDangerousHtml: true })
         .use(rehypeRaw)
         .use(rehypeSanitize, sanitizeSchema)
@@ -429,15 +499,19 @@ export async function compileAllPosts(
   const compiled: CompiledBlogPost[] = [];
 
   for (const entry of entries) {
+    const folderPath = path.join(options.blogRoot, entry.name);
+    if (options.mode === 'build') {
+      const raw = fs.readFileSync(path.join(folderPath, 'index.md'), 'utf8');
+      if (matter(raw).data?.draft) {
+        continue;
+      }
+    }
     const post = await compileSinglePost(
-      path.join(options.blogRoot, entry.name),
+      folderPath,
       entry.name,
       options,
       usedSlugs
     );
-    if (options.mode === 'build' && post.draft) {
-      continue;
-    }
     compiled.push(post);
   }
 
@@ -497,48 +571,51 @@ function replaceMetaTags(
   const safeUrlAttr = escapeHtmlAttr(params.canonicalUrl);
   const safeImgAttr = escapeHtmlAttr(params.ogImageUrl);
 
-  html = html.replace(/<title>[\s\S]*?<\/title>/i, `<title>${safeTitleText}</title>`);
+  html = html.replace(
+    /<title>[\s\S]*?<\/title>/i,
+    () => `<title>${safeTitleText}</title>`
+  );
   html = html.replace(
     /<meta\s+name="description"\s+content="[^"]*"\s*\/?>/i,
-    `<meta name="description" content="${safeDescAttr}" />`
+    () => `<meta name="description" content="${safeDescAttr}" />`
   );
   html = html.replace(
     /<link\s+rel="canonical"\s+href="[^"]*"\s*\/?>/i,
-    `<link rel="canonical" href="${safeUrlAttr}" />`
+    () => `<link rel="canonical" href="${safeUrlAttr}" />`
   );
   html = html.replace(
     /<meta\s+property="og:type"\s+content="[^"]*"\s*\/?>/i,
-    `<meta property="og:type" content="${params.ogType}" />`
+    () => `<meta property="og:type" content="${params.ogType}" />`
   );
   html = html.replace(
     /<meta\s+property="og:title"\s+content="[^"]*"\s*\/?>/i,
-    `<meta property="og:title" content="${safeTitleAttr}" />`
+    () => `<meta property="og:title" content="${safeTitleAttr}" />`
   );
   html = html.replace(
     /<meta\s+property="og:description"\s+content="[^"]*"\s*\/?>/i,
-    `<meta property="og:description" content="${safeDescAttr}" />`
+    () => `<meta property="og:description" content="${safeDescAttr}" />`
   );
   html = html.replace(
     /<meta\s+property="og:url"\s+content="[^"]*"\s*\/?>/i,
-    `<meta property="og:url" content="${safeUrlAttr}" />`
+    () => `<meta property="og:url" content="${safeUrlAttr}" />`
   );
   html = html.replace(
     /<meta\s+name="twitter:title"\s+content="[^"]*"\s*\/?>/i,
-    `<meta name="twitter:title" content="${safeTitleAttr}" />`
+    () => `<meta name="twitter:title" content="${safeTitleAttr}" />`
   );
   html = html.replace(
     /<meta\s+name="twitter:description"\s+content="[^"]*"\s*\/?>/i,
-    `<meta name="twitter:description" content="${safeDescAttr}" />`
+    () => `<meta name="twitter:description" content="${safeDescAttr}" />`
   );
 
   const imageMetaBlock = `\n    <meta property="og:image" content="${safeImgAttr}" />\n    <meta name="twitter:image" content="${safeImgAttr}" />`;
   if (/<meta\s+property="og:image"/i.test(html)) {
     html = html.replace(
       /<meta\s+property="og:image"\s+content="[^"]*"\s*\/?>/i,
-      `<meta property="og:image" content="${safeImgAttr}" />`
+      () => `<meta property="og:image" content="${safeImgAttr}" />`
     );
   } else {
-    html = html.replace(/<\/head>/i, `${imageMetaBlock}\n  </head>`);
+    html = html.replace(/<\/head>/i, () => `${imageMetaBlock}\n  </head>`);
   }
 
   return html;
@@ -624,5 +701,5 @@ export function appendPostsToSitemap(
     .join('\n');
 
   if (!entriesXml) return sitemapXml;
-  return sitemapXml.replace(/<\/urlset>/i, `${entriesXml}\n</urlset>`);
+  return sitemapXml.replace(/<\/urlset>/i, () => `${entriesXml}\n</urlset>`);
 }
