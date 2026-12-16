@@ -1,5 +1,4 @@
 import React, { useState } from 'react';
-import { ArrowRight } from 'lucide-react';
 import blogManifest from 'virtual:blog-manifest';
 import type { BlogManifestItem, ResolvedBlogAuthor } from '../types';
 import { assetUrl } from '../utils/asset';
@@ -96,8 +95,8 @@ const BlogEntryRow: React.FC<{
           <p className="blog-summary-text">{post.summary}</p>
         )}
 
-        <div className="blog-entry-footer">
-          {authors.length > 0 && (
+        {authors.length > 0 && (
+          <div className="blog-entry-footer">
             <div className="blog-authors-strip">
               {authors.map((author, idx) => (
                 <React.Fragment key={`${author.raw}-${idx}`}>
@@ -113,13 +112,8 @@ const BlogEntryRow: React.FC<{
                 </React.Fragment>
               ))}
             </div>
-          )}
-
-          <span className="blog-read-cue" aria-hidden="true">
-            <span>Read</span>
-            <ArrowRight size={13} className="blog-read-arrow" />
-          </span>
-        </div>
+          </div>
+        )}
       </div>
 
       {/* Optional Right Figure Slot */}
@@ -370,26 +364,6 @@ export const BlogPage: React.FC<BlogPageProps> = ({
           font-size: 0.85rem;
         }
 
-        .blog-read-cue {
-          display: inline-flex;
-          align-items: center;
-          gap: 4px;
-          font-family: var(--font-sans);
-          font-size: 0.86rem;
-          font-weight: 500;
-          color: #64748b;
-          opacity: 0;
-          transform: translateX(-4px);
-          transition: opacity 0.2s ease, transform 0.2s ease, color 0.2s ease;
-        }
-
-        .blog-entry:hover .blog-read-cue,
-        .blog-entry:focus-visible .blog-read-cue {
-          opacity: 1;
-          transform: translateX(0);
-          color: var(--color-accent);
-        }
-
         .blog-figure-slot {
           width: 100%;
           aspect-ratio: 16 / 10;
@@ -444,9 +418,6 @@ export const BlogPage: React.FC<BlogPageProps> = ({
           }
           .blog-figure-slot {
             max-width: 100%;
-          }
-          .blog-read-cue {
-            display: none;
           }
         }
       `}</style>
