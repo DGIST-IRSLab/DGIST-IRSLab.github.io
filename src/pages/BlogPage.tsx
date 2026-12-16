@@ -142,7 +142,7 @@ export const BlogPage: React.FC<BlogPageProps> = ({
         }}
       >
         <div className="container">
-          <h1 className="h1-title">IRS Research Notes</h1>
+          <h1 className="h1-title">Research Notes</h1>
         </div>
       </section>
 

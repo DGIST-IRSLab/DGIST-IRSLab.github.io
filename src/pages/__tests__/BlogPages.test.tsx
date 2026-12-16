@@ -39,7 +39,7 @@ describe('BlogPage', () => {
     );
 
     expect(
-      screen.getByRole('heading', { name: 'IRS Research Notes' })
+      screen.getByRole('heading', { name: 'Research Notes' })
     ).toBeTruthy();
     expect(screen.getByText('No research notes published yet.')).toBeTruthy();
     expect(container.querySelector('input[type="search"]')).toBeNull();
@@ -136,8 +136,8 @@ describe('BlogPostPage', () => {
     );
     expect(onNavigate).toHaveBeenCalledWith('notes/sync-drift');
 
-    // Back to IRS Research Notes list
-    fireEvent.click(screen.getByRole('button', { name: /IRS Research Notes/i }));
+    // Back to Research Notes list
+    fireEvent.click(screen.getByRole('button', { name: /Research Notes/i }));
     expect(onNavigate).toHaveBeenCalledWith('notes');
   });
 

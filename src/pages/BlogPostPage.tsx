@@ -313,7 +313,7 @@ export const BlogPostPage: React.FC<BlogPostPageProps> = ({
               className="blog-back-btn"
               onClick={() => onNavigate('notes')}
             >
-              &larr; IRS Research Notes
+              &larr; Research Notes
             </button>
           </div>
 

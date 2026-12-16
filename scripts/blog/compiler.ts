@@ -768,10 +768,10 @@ export function buildPostOgHtml(
   );
 
   return replaceMetaTags(templateHtml, {
-    pageTitle: `${post.title} — IRS Research Notes`,
+    pageTitle: `${post.title} — Research Notes | IRS Lab @ DGIST`,
     description:
       post.summary ||
-      `${post.title} — IRS Research Notes from Intelligent Radio Sensing Lab @ DGIST.`,
+      `${post.title} — Research Notes from Intelligent Radio Sensing Lab @ DGIST.`,
     canonicalUrl,
     ogImageUrl,
     ogType: 'article',
@@ -791,9 +791,9 @@ export function buildBlogIndexOgHtml(
   );
 
   return replaceMetaTags(templateHtml, {
-    pageTitle: 'IRS Research Notes — IRS Lab @ DGIST',
+    pageTitle: 'Research Notes — IRS Lab @ DGIST',
     description:
-      'IRS Research Notes: technical archive, RF sensing experiments, and dataset insights from Intelligent Radio Sensing Lab at DGIST.',
+      'Research Notes: technical archive, RF sensing experiments, and dataset insights from Intelligent Radio Sensing Lab at DGIST.',
     canonicalUrl,
     ogImageUrl: fallbackLogo,
     ogType: 'website',

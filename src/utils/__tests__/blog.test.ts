@@ -137,10 +137,10 @@ describe('blogRouting', () => {
 
     try {
       trackPageView('notes');
-      expect(mockDoc.title).toBe('IRS Research Notes — IRS Lab @ DGIST');
+      expect(mockDoc.title).toBe('Research Notes — IRS Lab @ DGIST');
 
       trackPageView('notes/unknown-post');
-      expect(mockDoc.title).toBe('IRS Research Notes — IRS Lab @ DGIST');
+      expect(mockDoc.title).toBe('Research Notes — IRS Lab @ DGIST');
     } finally {
       globalThis.window = prevWindow;
       globalThis.document = prevDocument;

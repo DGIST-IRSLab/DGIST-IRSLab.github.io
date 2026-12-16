@@ -105,7 +105,7 @@ describe('blogPlugin integration', () => {
       path.join(outDir, 'notes', 'index.html'),
       'utf8'
     );
-    expect(blogIndexHtml).toContain('<title>IRS Research Notes — IRS Lab @ DGIST</title>');
+    expect(blogIndexHtml).toContain('<title>Research Notes — IRS Lab @ DGIST</title>');
 
     expect(
       fs.existsSync(path.join(outDir, 'notes', 'draft-only', 'index.html'))
@@ -167,7 +167,7 @@ UNIQUE_POST_BODY_MARKER_9812
     expect(fs.existsSync(postOgPath)).toBe(true);
     const postOgHtml = fs.readFileSync(postOgPath, 'utf8');
     expect(postOgHtml).toContain(
-      '<title>mmWave 투과 실험 노트 — IRS Research Notes</title>'
+      '<title>mmWave 투과 실험 노트 — Research Notes | IRS Lab @ DGIST</title>'
     );
     expect(postOgHtml).toContain(
       'property="og:image" content="https://dgist-irslab.github.io/blog-assets/rf-penetration/setup.svg"'

@@ -42,11 +42,11 @@ const PAGE_METADATA: Record<string, { path: string; title: string }> = {
   },
   notes: {
     path: '/notes',
-    title: 'IRS Research Notes — IRS Lab @ DGIST',
+    title: 'Research Notes — IRS Lab @ DGIST',
   },
   blog: {
     path: '/notes',
-    title: 'IRS Research Notes — IRS Lab @ DGIST',
+    title: 'Research Notes — IRS Lab @ DGIST',
   },
   gallery: {
     path: '/gallery',
@@ -90,7 +90,7 @@ export function trackPageView(rawPage: string): void {
     meta = {
       path: `/notes/${matchedPost?.slug ?? rawSlug}`,
       title: matchedPost
-        ? `${matchedPost.title} — IRS Research Notes`
+        ? `${matchedPost.title} — Research Notes | IRS Lab @ DGIST`
         : PAGE_METADATA.notes.title,
     };
   }
