@@ -28,7 +28,7 @@ export const Header: React.FC<HeaderProps> = ({ currentPage, onNavigate }) => {
     { id: 'pi', label: 'P.I' },
     { id: 'members', label: 'Members' },
     { id: 'publications', label: 'Publications' },
-    { id: 'blog', label: 'Blog' },
+    { id: 'notes', label: 'Notes' },
     { id: 'gallery', label: 'Gallery' },
     { id: 'join', label: 'Join Us' },
   ];
@@ -110,7 +110,10 @@ export const Header: React.FC<HeaderProps> = ({ currentPage, onNavigate }) => {
         {/* Center / Right: Desktop Navigation */}
         <nav className="desktop-nav">
           {navItems.map((item) => {
-            const isActive = currentPage === item.id || (item.id === 'members' && currentPage === 'people');
+            const isActive =
+              currentPage === item.id ||
+              (item.id === 'members' && currentPage === 'people') ||
+              (item.id === 'notes' && currentPage === 'blog');
             return (
               <button
                 key={item.id}
@@ -199,7 +202,10 @@ export const Header: React.FC<HeaderProps> = ({ currentPage, onNavigate }) => {
           }}
         >
           {navItems.map((item) => {
-            const isActive = currentPage === item.id || (item.id === 'members' && currentPage === 'people');
+            const isActive =
+              currentPage === item.id ||
+              (item.id === 'members' && currentPage === 'people') ||
+              (item.id === 'notes' && currentPage === 'blog');
             return (
               <button
                 key={item.id}

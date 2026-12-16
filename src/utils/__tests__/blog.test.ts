@@ -51,48 +51,51 @@ describe('resolveBlogAuthors', () => {
 });
 
 describe('blogRouting', () => {
-  it('parses hash routes and direct clean /blog/<slug> paths across root and non-root baseUrl', () => {
-    expect(parseAppRoute('/', '#blog', '/')).toEqual({
-      page: 'blog',
+  it('parses canonical #notes / /notes/<slug> routes as well as legacy #blog / /blog/<slug> aliases', () => {
+    expect(parseAppRoute('/', '#notes', '/')).toEqual({
+      page: 'notes',
       blogSlug: null,
     });
-    expect(parseAppRoute('/', '#blog/mmwave-penetration', '/')).toEqual({
-      page: 'blog',
+    expect(parseAppRoute('/', '#notes/mmwave-penetration', '/')).toEqual({
+      page: 'notes',
       blogSlug: 'mmwave-penetration',
     });
-    expect(parseAppRoute('/blog/mmwave-penetration/', '', '/')).toEqual({
-      page: 'blog',
+    expect(parseAppRoute('/', '#blog/mmwave-penetration', '/')).toEqual({
+      page: 'notes',
+      blogSlug: 'mmwave-penetration',
+    });
+    expect(parseAppRoute('/notes/mmwave-penetration/', '', '/')).toEqual({
+      page: 'notes',
       blogSlug: 'mmwave-penetration',
     });
     expect(parseAppRoute('/blog', '', '/')).toEqual({
-      page: 'blog',
+      page: 'notes',
       blogSlug: null,
     });
     expect(
       parseAppRoute(
-        '/lab-homepage/blog/mmwave-penetration',
+        '/lab-homepage/notes/mmwave-penetration',
         '',
         '/lab-homepage/'
       )
     ).toEqual({
-      page: 'blog',
+      page: 'notes',
       blogSlug: 'mmwave-penetration',
     });
-    // Explicit hash wins when navigating away from a clean /blog/<slug> URL
     expect(
-      parseAppRoute('/blog/mmwave-penetration', '#publications', '/')
+      parseAppRoute('/notes/mmwave-penetration', '#publications', '/')
     ).toEqual({
       page: 'publications',
       blogSlug: null,
     });
   });
 
-  it('normalizes pathname back to baseUrl when navigating away from /blog/<slug>', () => {
+  it('normalizes pathname back to baseUrl when navigating away from /notes/<slug>', () => {
     const fromCleanPostToPubs = formatNavigationTarget(
       'publications',
       '/',
       undefined,
-      '/blog/mmwave-penetration'
+      '/notes/mmwave-penetration'
     );
     expect(fromCleanPostToPubs).toEqual({
       page: 'publications',
@@ -102,15 +105,15 @@ describe('blogRouting', () => {
     });
 
     const fromRootToPost = formatNavigationTarget(
-      'blog/mmwave-penetration',
+      'notes/mmwave-penetration',
       '/',
       undefined,
       '/'
     );
     expect(fromRootToPost).toEqual({
-      page: 'blog',
+      page: 'notes',
       blogSlug: 'mmwave-penetration',
-      url: '/#blog/mmwave-penetration',
+      url: '/#notes/mmwave-penetration',
       shouldReplacePathname: false,
     });
   });
@@ -133,11 +136,11 @@ describe('blogRouting', () => {
     globalThis.document = mockDoc;
 
     try {
-      trackPageView('blog');
-      expect(mockDoc.title).toBe('Blog — IRS Lab @ DGIST');
+      trackPageView('notes');
+      expect(mockDoc.title).toBe('IRS Research Notes — IRS Lab @ DGIST');
 
-      trackPageView('blog/unknown-post');
-      expect(mockDoc.title).toBe('Blog — IRS Lab @ DGIST');
+      trackPageView('notes/unknown-post');
+      expect(mockDoc.title).toBe('IRS Research Notes — IRS Lab @ DGIST');
     } finally {
       globalThis.window = prevWindow;
       globalThis.document = prevDocument;

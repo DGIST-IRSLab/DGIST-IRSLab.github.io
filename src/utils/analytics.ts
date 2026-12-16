@@ -40,9 +40,13 @@ const PAGE_METADATA: Record<string, { path: string; title: string }> = {
     path: '/publications',
     title: 'Publications — IRS Lab @ DGIST',
   },
+  notes: {
+    path: '/notes',
+    title: 'IRS Research Notes — IRS Lab @ DGIST',
+  },
   blog: {
-    path: '/blog',
-    title: 'Blog — IRS Lab @ DGIST',
+    path: '/notes',
+    title: 'IRS Research Notes — IRS Lab @ DGIST',
   },
   gallery: {
     path: '/gallery',
@@ -72,16 +76,22 @@ export function trackPageView(rawPage: string): void {
   const normalizedKey = rawRoute.toLowerCase() || 'home';
 
   let meta = PAGE_METADATA[normalizedKey];
-  if (!meta && normalizedKey.startsWith('blog/')) {
-    const rawSlug = rawRoute.slice('blog/'.length).replace(/\/+$/, '').trim();
+  if (
+    !meta &&
+    (normalizedKey.startsWith('notes/') || normalizedKey.startsWith('blog/'))
+  ) {
+    const prefixLen = normalizedKey.startsWith('notes/')
+      ? 'notes/'.length
+      : 'blog/'.length;
+    const rawSlug = rawRoute.slice(prefixLen).replace(/\/+$/, '').trim();
     const matchedPost = blogManifest.find(
       (post) => post.slug.toLowerCase() === rawSlug.toLowerCase()
     );
     meta = {
-      path: `/blog/${matchedPost?.slug ?? rawSlug}`,
+      path: `/notes/${matchedPost?.slug ?? rawSlug}`,
       title: matchedPost
-        ? `${matchedPost.title} — IRS Lab @ DGIST`
-        : PAGE_METADATA.blog.title,
+        ? `${matchedPost.title} — IRS Research Notes`
+        : PAGE_METADATA.notes.title,
     };
   }
   if (!meta) {

@@ -127,7 +127,7 @@ export const BlogPage: React.FC<BlogPageProps> = ({
   const posts = postsOverride ?? blogManifest;
 
   const handleOpenPost = (slug: string) => {
-    onNavigate(`blog/${slug}`);
+    onNavigate(`notes/${slug}`);
   };
 
   return (
@@ -142,14 +142,14 @@ export const BlogPage: React.FC<BlogPageProps> = ({
         }}
       >
         <div className="container">
-          <h1 className="h1-title">Tech Blog</h1>
+          <h1 className="h1-title">IRS Research Notes</h1>
         </div>
       </section>
 
       <section style={{ paddingTop: 'var(--space-xs)' }}>
         <div className="container">
           {posts.length === 0 ? (
-            <p className="blog-empty-text">No posts published yet.</p>
+            <p className="blog-empty-text">No research notes published yet.</p>
           ) : (
             <div className="blog-stream-container">
               {posts.map((post) => (

@@ -311,15 +311,15 @@ export const BlogPostPage: React.FC<BlogPostPageProps> = ({
             <button
               type="button"
               className="blog-back-btn"
-              onClick={() => onNavigate('blog')}
+              onClick={() => onNavigate('notes')}
             >
-              &larr; All Posts
+              &larr; IRS Research Notes
             </button>
           </div>
 
           {status === 'missing' && (
             <div style={{ paddingTop: 'var(--space-md)' }}>
-              <p className="blog-missing-text">Post not found.</p>
+              <p className="blog-missing-text">Note not found.</p>
             </div>
           )}
 
@@ -366,7 +366,7 @@ export const BlogPostPage: React.FC<BlogPostPageProps> = ({
                           <button
                             type="button"
                             className="blog-adjacent-link"
-                            onClick={() => onNavigate(`blog/${olderPost.slug}`)}
+                            onClick={() => onNavigate(`notes/${olderPost.slug}`)}
                           >
                             <span className="blog-adjacent-eyebrow">
                               &larr; Previous
@@ -382,7 +382,7 @@ export const BlogPostPage: React.FC<BlogPostPageProps> = ({
                           <button
                             type="button"
                             className="blog-adjacent-link is-right"
-                            onClick={() => onNavigate(`blog/${newerPost.slug}`)}
+                            onClick={() => onNavigate(`notes/${newerPost.slug}`)}
                           >
                             <span className="blog-adjacent-eyebrow">
                               Next &rarr;

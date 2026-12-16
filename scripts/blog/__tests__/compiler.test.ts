@@ -290,9 +290,9 @@ date: "2026.12.15"
       'https://dgist-irslab.github.io',
       '/'
     );
-    expect(html).toContain('<title>mmWave 데이터셋 수집기 — IRS Lab @ DGIST</title>');
+    expect(html).toContain('<title>mmWave 데이터셋 수집기 — IRS Research Notes</title>');
     expect(html).toContain(
-      'content="https://dgist-irslab.github.io/blog/rf-penetration"'
+      'content="https://dgist-irslab.github.io/notes/rf-penetration"'
     );
     expect(html).toContain(
       'property="og:image" content="https://dgist-irslab.github.io/blog-assets/rf-penetration/setup.png"'
@@ -303,7 +303,7 @@ date: "2026.12.15"
       'https://dgist-irslab.github.io',
       '/'
     );
-    expect(indexHtml).toContain('<title>Blog — IRS Lab @ DGIST</title>');
+    expect(indexHtml).toContain('<title>IRS Research Notes — IRS Lab @ DGIST</title>');
 
     const sitemap = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n  <url>\n    <loc>https://dgist-irslab.github.io/</loc>\n  </url>\n</urlset>`;
     const updatedSitemap = appendPostsToSitemap(
@@ -312,9 +312,9 @@ date: "2026.12.15"
       'https://dgist-irslab.github.io',
       '/'
     );
-    expect(updatedSitemap).toContain('<loc>https://dgist-irslab.github.io/blog</loc>');
+    expect(updatedSitemap).toContain('<loc>https://dgist-irslab.github.io/notes</loc>');
     expect(updatedSitemap).toContain(
-      '<loc>https://dgist-irslab.github.io/blog/rf-penetration</loc>'
+      '<loc>https://dgist-irslab.github.io/notes/rf-penetration</loc>'
     );
   });
 
@@ -382,7 +382,7 @@ summary: "요약에 $$x$$ 와 $& 가 포함됨"
       'https://dgist-irslab.github.io',
       '/'
     );
-    expect(ogHtml).toContain('수식 $$P_r$$ 및 $&amp; 패턴 검증 — IRS Lab @ DGIST');
+    expect(ogHtml).toContain('수식 $$P_r$$ 및 $&amp; 패턴 검증 — IRS Research Notes');
     expect(ogHtml).toContain('content="요약에 $$x$$ 와 $&amp; 가 포함됨"');
   });
 

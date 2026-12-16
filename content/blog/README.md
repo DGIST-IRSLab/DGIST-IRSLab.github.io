@@ -1,6 +1,6 @@
-# IRS Lab Tech Blog 작성 및 게시 가이드
+# IRS Research Notes 작성 및 게시 가이드
 
-이 디렉토리(`content/blog/`)에 폴더를 만들고 `index.md`와 이미지 파일들을 함께 넣으면, 별도의 React/TypeScript 코드 수정 없이 홈페이지 **Blog** 탭에 자동으로 글이 등록됩니다.
+이 디렉토리(`content/blog/`)에 폴더를 만들고 `index.md`와 이미지 파일들을 함께 넣으면, 별도의 React/TypeScript 코드 수정 없이 홈페이지 **Notes (`IRS Research Notes`)** 탭에 자동으로 글이 등록됩니다.
 
 ---
 

@@ -100,19 +100,19 @@ describe('blogPlugin integration', () => {
       plugins: [blogPlugin({ blogRoot })],
     });
 
-    expect(fs.existsSync(path.join(outDir, 'blog', 'index.html'))).toBe(true);
+    expect(fs.existsSync(path.join(outDir, 'notes', 'index.html'))).toBe(true);
     const blogIndexHtml = fs.readFileSync(
-      path.join(outDir, 'blog', 'index.html'),
+      path.join(outDir, 'notes', 'index.html'),
       'utf8'
     );
-    expect(blogIndexHtml).toContain('<title>Blog — IRS Lab @ DGIST</title>');
+    expect(blogIndexHtml).toContain('<title>IRS Research Notes — IRS Lab @ DGIST</title>');
 
     expect(
-      fs.existsSync(path.join(outDir, 'blog', 'draft-only', 'index.html'))
+      fs.existsSync(path.join(outDir, 'notes', 'draft-only', 'index.html'))
     ).toBe(false);
 
     const sitemap = fs.readFileSync(path.join(outDir, 'sitemap.xml'), 'utf8');
-    expect(sitemap).toContain('<loc>https://dgist-irslab.github.io/blog</loc>');
+    expect(sitemap).toContain('<loc>https://dgist-irslab.github.io/notes</loc>');
     expect(sitemap).not.toContain('draft-only');
 
     const assetFiles = fs.readdirSync(path.join(outDir, 'assets'));
@@ -163,11 +163,11 @@ UNIQUE_POST_BODY_MARKER_9812
       )
     ).toBe(true);
 
-    const postOgPath = path.join(outDir, 'blog', 'rf-penetration', 'index.html');
+    const postOgPath = path.join(outDir, 'notes', 'rf-penetration', 'index.html');
     expect(fs.existsSync(postOgPath)).toBe(true);
     const postOgHtml = fs.readFileSync(postOgPath, 'utf8');
     expect(postOgHtml).toContain(
-      '<title>mmWave 투과 실험 노트 — IRS Lab @ DGIST</title>'
+      '<title>mmWave 투과 실험 노트 — IRS Research Notes</title>'
     );
     expect(postOgHtml).toContain(
       'property="og:image" content="https://dgist-irslab.github.io/blog-assets/rf-penetration/setup.svg"'
@@ -175,7 +175,7 @@ UNIQUE_POST_BODY_MARKER_9812
 
     const sitemap = fs.readFileSync(path.join(outDir, 'sitemap.xml'), 'utf8');
     expect(sitemap).toContain(
-      '<loc>https://dgist-irslab.github.io/blog/rf-penetration</loc>'
+      '<loc>https://dgist-irslab.github.io/notes/rf-penetration</loc>'
     );
 
     // Code-splitting check: main entry JS has manifest summary, while separate async chunk holds UNIQUE_POST_BODY_MARKER_9812
@@ -227,11 +227,11 @@ UNIQUE_POST_BODY_MARKER_9812
       return replaced;
     };
 
-    expect(run404('/blog/pipeline-calibration')).toBe(
-      '/#blog/pipeline-calibration'
+    expect(run404('/notes/pipeline-calibration')).toBe(
+      '/#notes/pipeline-calibration'
     );
     expect(run404('/blog/people-counting-radar')).toBe(
-      '/#blog/people-counting-radar'
+      '/#notes/people-counting-radar'
     );
   });
 });

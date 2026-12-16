@@ -759,7 +759,7 @@ export function buildPostOgHtml(
   const base = normalizeBasePath(basePath);
   const canonicalUrl = toAbsoluteSiteUrl(
     siteOrigin,
-    `${base}blog/${encodeURIComponent(post.slug)}`
+    `${base}notes/${encodeURIComponent(post.slug)}`
   );
   const fallbackLogo = `${base}images/logopic/lab_logo_light.png`;
   const ogImageUrl = toAbsoluteSiteUrl(
@@ -768,10 +768,10 @@ export function buildPostOgHtml(
   );
 
   return replaceMetaTags(templateHtml, {
-    pageTitle: `${post.title} — IRS Lab @ DGIST`,
+    pageTitle: `${post.title} — IRS Research Notes`,
     description:
       post.summary ||
-      `${post.title} — Technical blog post from Intelligent Radio Sensing Lab @ DGIST.`,
+      `${post.title} — IRS Research Notes from Intelligent Radio Sensing Lab @ DGIST.`,
     canonicalUrl,
     ogImageUrl,
     ogType: 'article',
@@ -784,16 +784,16 @@ export function buildBlogIndexOgHtml(
   basePath: string = '/'
 ): string {
   const base = normalizeBasePath(basePath);
-  const canonicalUrl = toAbsoluteSiteUrl(siteOrigin, `${base}blog`);
+  const canonicalUrl = toAbsoluteSiteUrl(siteOrigin, `${base}notes`);
   const fallbackLogo = toAbsoluteSiteUrl(
     siteOrigin,
     `${base}images/logopic/lab_logo_light.png`
   );
 
   return replaceMetaTags(templateHtml, {
-    pageTitle: 'Blog — IRS Lab @ DGIST',
+    pageTitle: 'IRS Research Notes — IRS Lab @ DGIST',
     description:
-      'Technical notes, RF sensing experiments, and dataset insights from Intelligent Radio Sensing Lab at DGIST.',
+      'IRS Research Notes: technical archive, RF sensing experiments, and dataset insights from Intelligent Radio Sensing Lab at DGIST.',
     canonicalUrl,
     ogImageUrl: fallbackLogo,
     ogType: 'website',
@@ -807,7 +807,7 @@ export function appendPostsToSitemap(
   basePath: string = '/'
 ): string {
   const base = normalizeBasePath(basePath);
-  const blogIndexUrl = toAbsoluteSiteUrl(siteOrigin, `${base}blog`);
+  const blogIndexUrl = toAbsoluteSiteUrl(siteOrigin, `${base}notes`);
 
   const urlsToAdd: { loc: string; lastmod?: string }[] = [{ loc: blogIndexUrl }];
   for (const post of posts) {
@@ -815,7 +815,7 @@ export function appendPostsToSitemap(
     urlsToAdd.push({
       loc: toAbsoluteSiteUrl(
         siteOrigin,
-        `${base}blog/${encodeURIComponent(post.slug)}`
+        `${base}notes/${encodeURIComponent(post.slug)}`
       ),
       lastmod: post.sortKey !== '1970-01-01' ? post.sortKey : undefined,
     });

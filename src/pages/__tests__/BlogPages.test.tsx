@@ -38,8 +38,10 @@ describe('BlogPage', () => {
       <BlogPage onNavigate={onNavigate} postsOverride={[]} />
     );
 
-    expect(screen.getByRole('heading', { name: 'Tech Blog' })).toBeTruthy();
-    expect(screen.getByText('No posts published yet.')).toBeTruthy();
+    expect(
+      screen.getByRole('heading', { name: 'IRS Research Notes' })
+    ).toBeTruthy();
+    expect(screen.getByText('No research notes published yet.')).toBeTruthy();
     expect(container.querySelector('input[type="search"]')).toBeNull();
     expect(container.querySelector('.pub-badge')).toBeNull();
   });
@@ -70,7 +72,7 @@ describe('BlogPage', () => {
     expect(container.textContent).not.toContain('Dataset Engineering');
 
     fireEvent.click(entries[0]);
-    expect(onNavigate).toHaveBeenCalledWith('blog/rf-penetration');
+    expect(onNavigate).toHaveBeenCalledWith('notes/rf-penetration');
   });
 });
 
@@ -132,11 +134,11 @@ describe('BlogPostPage', () => {
         name: /Eliminating Timestamp Drift in Long-Horizon Radar-Camera Captures/,
       })
     );
-    expect(onNavigate).toHaveBeenCalledWith('blog/sync-drift');
+    expect(onNavigate).toHaveBeenCalledWith('notes/sync-drift');
 
-    // Back to Tech Blog list
-    fireEvent.click(screen.getByRole('button', { name: /All Posts/i }));
-    expect(onNavigate).toHaveBeenCalledWith('blog');
+    // Back to IRS Research Notes list
+    fireEvent.click(screen.getByRole('button', { name: /IRS Research Notes/i }));
+    expect(onNavigate).toHaveBeenCalledWith('notes');
   });
 
   it('prevents top-level hash navigation on in-post #anchor links and skips lightbox on linked images', async () => {

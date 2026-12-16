@@ -233,22 +233,22 @@ export function blogPlugin(options?: BlogPluginOptions): Plugin {
         }
       }
 
-      // 2. Generate static Open Graph entry HTMLs (/blog/index.html & /blog/<slug>/index.html)
+      // 2. Generate static Open Graph entry HTMLs (/notes/index.html & /notes/<slug>/index.html)
       const rootIndexPath = path.join(outDir, 'index.html');
       if (fs.existsSync(rootIndexPath)) {
         const templateHtml = fs.readFileSync(rootIndexPath, 'utf8');
 
-        const blogIndexDir = path.join(outDir, 'blog');
-        fs.mkdirSync(blogIndexDir, { recursive: true });
+        const notesIndexDir = path.join(outDir, 'notes');
+        fs.mkdirSync(notesIndexDir, { recursive: true });
         fs.writeFileSync(
-          path.join(blogIndexDir, 'index.html'),
+          path.join(notesIndexDir, 'index.html'),
           buildBlogIndexOgHtml(templateHtml, siteOrigin, basePath),
           'utf8'
         );
 
         for (const post of posts) {
           if (post.draft) continue;
-          const postDir = path.join(outDir, 'blog', post.slug);
+          const postDir = path.join(outDir, 'notes', post.slug);
           fs.mkdirSync(postDir, { recursive: true });
           fs.writeFileSync(
             path.join(postDir, 'index.html'),

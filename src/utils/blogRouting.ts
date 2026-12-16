@@ -14,19 +14,27 @@ function parseRouteToken(token: string): ParsedAppRoute {
   if (!cleaned) {
     return { page: 'home', blogSlug: null };
   }
-  if (cleaned === 'blog' || cleaned === 'blog/') {
-    return { page: 'blog', blogSlug: null };
+  if (
+    cleaned === 'notes' ||
+    cleaned === 'notes/' ||
+    cleaned === 'blog' ||
+    cleaned === 'blog/'
+  ) {
+    return { page: 'notes', blogSlug: null };
   }
-  if (cleaned.startsWith('blog/')) {
-    const rawSlug = cleaned.slice('blog/'.length).replace(/\/+$/, '').trim();
+  if (cleaned.startsWith('notes/') || cleaned.startsWith('blog/')) {
+    const prefixLen = cleaned.startsWith('notes/')
+      ? 'notes/'.length
+      : 'blog/'.length;
+    const rawSlug = cleaned.slice(prefixLen).replace(/\/+$/, '').trim();
     if (rawSlug) {
       try {
-        return { page: 'blog', blogSlug: decodeURIComponent(rawSlug) };
+        return { page: 'notes', blogSlug: decodeURIComponent(rawSlug) };
       } catch {
-        return { page: 'blog', blogSlug: rawSlug };
+        return { page: 'notes', blogSlug: rawSlug };
       }
     }
-    return { page: 'blog', blogSlug: null };
+    return { page: 'notes', blogSlug: null };
   }
   return { page: cleaned.replace(/\/+$/, '') || 'home', blogSlug: null };
 }
@@ -45,17 +53,19 @@ export function parseAppRoute(
   let relativePath = pathname || '/';
   if (base !== '/' && relativePath.startsWith(base)) {
     relativePath = relativePath.slice(base.length);
-  } else if (
-    base !== '/' &&
-    relativePath === base.slice(0, -1)
-  ) {
+  } else if (base !== '/' && relativePath === base.slice(0, -1)) {
     relativePath = '';
   } else if (relativePath.startsWith('/')) {
     relativePath = relativePath.slice(1);
   }
 
   const trimmed = relativePath.replace(/\/+$/, '').replace(/\/index\.html$/i, '');
-  if (trimmed === 'blog' || trimmed.startsWith('blog/')) {
+  if (
+    trimmed === 'notes' ||
+    trimmed.startsWith('notes/') ||
+    trimmed === 'blog' ||
+    trimmed.startsWith('blog/')
+  ) {
     return parseRouteToken(trimmed);
   }
 
@@ -76,8 +86,8 @@ export function formatNavigationTarget(
   const base = normalizeBase(baseUrl);
   const parsed = parseRouteToken(target);
   const canonicalRoute =
-    parsed.page === 'blog' && parsed.blogSlug
-      ? `blog/${encodeURIComponent(parsed.blogSlug)}`
+    parsed.page === 'notes' && parsed.blogSlug
+      ? `notes/${encodeURIComponent(parsed.blogSlug)}`
       : parsed.page;
   const hashValue = anchorId ? `${canonicalRoute}#${anchorId}` : canonicalRoute;
   const url = `${base}#${hashValue}`;

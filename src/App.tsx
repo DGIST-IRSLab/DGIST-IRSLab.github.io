@@ -27,6 +27,7 @@ export const App: React.FC = () => {
               return <PeoplePage onNavigate={onNavigate} />;
             case 'publications':
               return <PublicationsPage onOpenBibtex={onOpenBibtex} />;
+            case 'notes':
             case 'blog':
               return blogSlug ? (
                 <BlogPostPage slug={blogSlug} onNavigate={onNavigate} />
