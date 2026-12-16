@@ -44,7 +44,7 @@ describe('BlogPage', () => {
     expect(container.querySelector('.pub-badge')).toBeNull();
   });
 
-  it('renders figure and no-figure rows, author portraits from people.ts, and draft markers', () => {
+  it('renders figure and no-figure rows and author portraits from people.ts without category or draft micro-labels', () => {
     const onNavigate = vi.fn();
     const { container } = render(
       <BlogPage onNavigate={onNavigate} postsOverride={samplePosts} />
@@ -66,7 +66,8 @@ describe('BlogPage', () => {
     expect(boldAuthors).toContain('Jae-Ho Choi');
     expect(boldAuthors).not.toContain('External Guest');
 
-    expect(screen.getAllByText('DRAFT').length).toBeGreaterThanOrEqual(1);
+    expect(container.textContent).not.toContain('DRAFT');
+    expect(container.textContent).not.toContain('Dataset Engineering');
 
     fireEvent.click(entries[0]);
     expect(onNavigate).toHaveBeenCalledWith('blog/rf-penetration');
@@ -105,6 +106,12 @@ describe('BlogPostPage', () => {
     expect(screen.getByText('-11.8 dB')).toBeTruthy();
     expect(screen.getByText('Integrated M.S./Ph.D. Student')).toBeTruthy();
     expect(screen.getByText('python')).toBeTruthy();
+    expect(screen.queryByText('PUBLISHED')).toBeNull();
+    expect(screen.queryByText('DRAFT')).toBeNull();
+    expect(screen.queryByText('Dataset Engineering')).toBeNull();
+    expect(
+      screen.queryByText(/Measuring specular saturation and multipath ghosts/)
+    ).toBeNull();
 
     // Clicking lab author card navigates to Members anchor
     fireEvent.click(screen.getByRole('button', { name: /Seungeun Kang/i }));

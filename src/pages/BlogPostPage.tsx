@@ -237,7 +237,9 @@ export const BlogPostPage: React.FC<BlogPostPageProps> = ({
     const target = e.target as HTMLElement | null;
     if (!target) return;
 
-    const copyBtn = target.closest('.blog-code-copy') as HTMLButtonElement | null;
+    const copyBtn = target.closest(
+      '.blog-code-copy'
+    ) as HTMLButtonElement | null;
     if (copyBtn) {
       const codeBlock = copyBtn.closest('.blog-code-block');
       const codeText =
@@ -313,15 +315,6 @@ export const BlogPostPage: React.FC<BlogPostPageProps> = ({
             >
               &larr; All Posts
             </button>
-            {post?.category && (
-              <>
-                <span className="blog-topbar-sep" aria-hidden="true">
-                  /
-                </span>
-                <span className="blog-topbar-cat">{post.category}</span>
-              </>
-            )}
-            {post?.draft && <span className="blog-topbar-draft">DRAFT</span>}
           </div>
 
           {status === 'missing' && (
@@ -335,10 +328,6 @@ export const BlogPostPage: React.FC<BlogPostPageProps> = ({
               <header className="blog-article-header">
                 <h1 className="blog-article-title">{post.title}</h1>
 
-                {post.summary && (
-                  <p className="blog-article-dek">{post.summary}</p>
-                )}
-
                 <div className="blog-byline-bar">
                   <div className="blog-byline-authors">
                     {authors.map((author, idx) => (
@@ -350,10 +339,7 @@ export const BlogPostPage: React.FC<BlogPostPageProps> = ({
                     ))}
                   </div>
 
-                  <div className="blog-byline-date-block">
-                    <span className="blog-byline-date-label">PUBLISHED</span>
-                    <span className="blog-byline-date-val">{post.date}</span>
-                  </div>
+                  <span className="blog-byline-date-val">{post.date}</span>
                 </div>
               </header>
 
@@ -383,7 +369,7 @@ export const BlogPostPage: React.FC<BlogPostPageProps> = ({
                             onClick={() => onNavigate(`blog/${olderPost.slug}`)}
                           >
                             <span className="blog-adjacent-eyebrow">
-                              &larr; PREVIOUS
+                              &larr; Previous
                             </span>
                             <span className="blog-adjacent-title">
                               {olderPost.title}
@@ -399,7 +385,7 @@ export const BlogPostPage: React.FC<BlogPostPageProps> = ({
                             onClick={() => onNavigate(`blog/${newerPost.slug}`)}
                           >
                             <span className="blog-adjacent-eyebrow">
-                              NEXT &rarr;
+                              Next &rarr;
                             </span>
                             <span className="blog-adjacent-title">
                               {newerPost.title}
@@ -417,7 +403,7 @@ export const BlogPostPage: React.FC<BlogPostPageProps> = ({
                     aria-label="Table of contents"
                   >
                     <div className="blog-outline-sticky">
-                      <div className="blog-outline-heading">CONTENTS</div>
+                      <div className="blog-outline-heading">Contents</div>
                       <ul className="blog-outline-list">
                         {headings.map((h) => (
                           <li
@@ -486,9 +472,7 @@ export const BlogPostPage: React.FC<BlogPostPageProps> = ({
         .blog-topbar-row {
           display: flex;
           align-items: center;
-          gap: 10px;
-          margin-bottom: 22px;
-          flex-wrap: wrap;
+          margin-bottom: 20px;
         }
 
         .blog-back-btn {
@@ -497,9 +481,9 @@ export const BlogPostPage: React.FC<BlogPostPageProps> = ({
           background: none;
           border: none;
           padding: 0;
-          font-family: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
-          font-size: 0.8rem;
-          font-weight: 500;
+          font-family: var(--font-sans);
+          font-size: var(--text-body);
+          font-weight: 400;
           color: #64748b;
           cursor: pointer;
           transition: color var(--transition-fast);
@@ -513,33 +497,6 @@ export const BlogPostPage: React.FC<BlogPostPageProps> = ({
           color: var(--color-accent);
         }
 
-        .blog-topbar-sep {
-          font-family: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
-          font-size: 0.78rem;
-          color: var(--color-border-strong);
-        }
-
-        .blog-topbar-cat {
-          font-family: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
-          font-size: 0.76rem;
-          font-weight: 500;
-          text-transform: uppercase;
-          letter-spacing: 0.05em;
-          color: #64748b;
-        }
-
-        [data-theme='dark'] .blog-topbar-cat {
-          color: #94a3b8;
-        }
-
-        .blog-topbar-draft {
-          font-family: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
-          font-size: 0.74rem;
-          font-weight: 600;
-          letter-spacing: 0.05em;
-          color: var(--color-accent);
-        }
-
         .blog-missing-text {
           font-family: var(--font-sans);
           font-size: var(--text-body);
@@ -547,41 +504,28 @@ export const BlogPostPage: React.FC<BlogPostPageProps> = ({
         }
 
         .blog-article-header {
-          max-width: 820px;
-          margin-bottom: 34px;
+          max-width: 740px;
+          margin-bottom: 32px;
         }
 
         .blog-article-title {
           font-family: var(--font-heading);
-          font-size: clamp(1.65rem, 2.7vw, 2.15rem);
+          font-size: clamp(1.6rem, 2.5vw, 2.05rem);
           font-weight: 700;
-          line-height: 1.23;
-          letter-spacing: -0.028em;
+          line-height: 1.24;
+          letter-spacing: -0.026em;
           color: var(--color-text-primary);
-          margin: 0 0 14px 0;
+          margin: 0 0 20px 0;
         }
 
-        .blog-article-dek {
-          font-family: var(--font-sans);
-          font-size: 1.03rem;
-          line-height: 1.62;
-          color: #475569;
-          margin: 0 0 24px 0;
-          max-width: 740px;
-        }
-
-        [data-theme='dark'] .blog-article-dek {
-          color: #cbd5e1;
-        }
-
-        /* Author & Publication Byline Bar (Distill / BAIR style) */
+        /* Author & Date Byline Bar */
         .blog-byline-bar {
           display: flex;
           align-items: center;
           justify-content: space-between;
           gap: 20px;
           flex-wrap: wrap;
-          padding: 15px 0;
+          padding: 14px 0;
           border-top: 1px solid var(--color-border);
           border-bottom: 1px solid var(--color-border);
         }
@@ -608,8 +552,8 @@ export const BlogPostPage: React.FC<BlogPostPageProps> = ({
         }
 
         .blog-byline-portrait {
-          width: 38px;
-          height: 38px;
+          width: 36px;
+          height: 36px;
           border-radius: 4px;
           object-fit: cover;
           object-position: center 20%;
@@ -627,7 +571,7 @@ export const BlogPostPage: React.FC<BlogPostPageProps> = ({
         }
 
         .blog-byline-monogram {
-          font-family: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+          font-family: var(--font-sans);
           font-size: 0.76rem;
           font-weight: 600;
           color: #64748b;
@@ -641,7 +585,7 @@ export const BlogPostPage: React.FC<BlogPostPageProps> = ({
 
         .blog-byline-name {
           font-family: var(--font-sans);
-          font-size: 0.9rem;
+          font-size: 0.92rem;
           font-weight: 600;
           line-height: 1.25;
           color: var(--color-text-primary);
@@ -654,7 +598,7 @@ export const BlogPostPage: React.FC<BlogPostPageProps> = ({
 
         .blog-byline-role {
           font-family: var(--font-sans);
-          font-size: 0.78rem;
+          font-size: 0.8rem;
           line-height: 1.25;
           color: #64748b;
         }
@@ -663,36 +607,16 @@ export const BlogPostPage: React.FC<BlogPostPageProps> = ({
           color: #94a3b8;
         }
 
-        .blog-byline-date-block {
-          display: flex;
-          flex-direction: column;
-          align-items: flex-end;
-          gap: 2px;
-        }
-
-        .blog-byline-date-label {
-          font-family: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
-          font-size: 0.68rem;
-          letter-spacing: 0.06em;
+        .blog-byline-date-val {
+          font-family: var(--font-sans);
+          font-size: 0.9rem;
+          font-weight: 400;
+          font-variant-numeric: tabular-nums;
           color: #64748b;
         }
 
-        [data-theme='dark'] .blog-byline-date-label {
+        [data-theme='dark'] .blog-byline-date-val {
           color: #94a3b8;
-        }
-
-        .blog-byline-date-val {
-          font-family: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
-          font-size: 0.84rem;
-          font-weight: 500;
-          font-variant-numeric: tabular-nums;
-          color: var(--color-text-primary);
-        }
-
-        @media (max-width: 640px) {
-          .blog-byline-date-block {
-            align-items: flex-start;
-          }
         }
 
         /* 2-Column Body Layout (Prose + Unboxed Right Outline on Wide Screens) */
@@ -727,16 +651,11 @@ export const BlogPostPage: React.FC<BlogPostPageProps> = ({
         }
 
         .blog-outline-heading {
-          font-family: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
-          font-size: 0.7rem;
+          font-family: var(--font-sans);
+          font-size: 0.82rem;
           font-weight: 600;
-          letter-spacing: 0.07em;
-          color: #64748b;
+          color: var(--color-text-primary);
           margin-bottom: 10px;
-        }
-
-        [data-theme='dark'] .blog-outline-heading {
-          color: #94a3b8;
         }
 
         .blog-outline-list {
@@ -758,8 +677,8 @@ export const BlogPostPage: React.FC<BlogPostPageProps> = ({
           padding: 0;
           text-align: left;
           font-family: var(--font-sans);
-          font-size: 0.81rem;
-          line-height: 1.38;
+          font-size: 0.83rem;
+          line-height: 1.4;
           color: #64748b;
           cursor: pointer;
           transition: color var(--transition-fast);
@@ -781,7 +700,7 @@ export const BlogPostPage: React.FC<BlogPostPageProps> = ({
         /* Editorial Prose Typography */
         .blog-prose {
           font-family: var(--font-sans);
-          font-size: 0.97rem;
+          font-size: var(--text-body);
           line-height: 1.78;
           color: var(--color-text-primary);
           overflow-wrap: break-word;
@@ -797,18 +716,18 @@ export const BlogPostPage: React.FC<BlogPostPageProps> = ({
 
         .blog-prose h2 {
           font-family: var(--font-heading);
-          font-size: 1.32rem;
+          font-size: 1.3rem;
           font-weight: 650;
           line-height: 1.3;
           letter-spacing: -0.02em;
           color: var(--color-text-primary);
-          margin: 38px 0 13px 0;
+          margin: 36px 0 12px 0;
           scroll-margin-top: calc(var(--header-height) + 20px);
         }
 
         .blog-prose h3 {
           font-family: var(--font-heading);
-          font-size: 1.08rem;
+          font-size: 1.06rem;
           font-weight: 600;
           line-height: 1.38;
           letter-spacing: -0.01em;
@@ -966,10 +885,9 @@ export const BlogPostPage: React.FC<BlogPostPageProps> = ({
         }
 
         .blog-code-lang {
-          font-family: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
-          font-size: 0.73rem;
+          font-family: var(--font-sans);
+          font-size: 0.78rem;
           font-weight: 500;
-          text-transform: lowercase;
           color: #64748b;
         }
 
@@ -981,8 +899,8 @@ export const BlogPostPage: React.FC<BlogPostPageProps> = ({
           background: transparent;
           border: none;
           padding: 2px 4px;
-          font-family: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
-          font-size: 0.73rem;
+          font-family: var(--font-sans);
+          font-size: 0.78rem;
           color: #64748b;
           cursor: pointer;
           transition: color var(--transition-fast);
@@ -1084,9 +1002,8 @@ export const BlogPostPage: React.FC<BlogPostPageProps> = ({
         }
 
         .blog-adjacent-eyebrow {
-          font-family: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
-          font-size: 0.72rem;
-          letter-spacing: 0.05em;
+          font-family: var(--font-sans);
+          font-size: 0.8rem;
           color: #64748b;
         }
 

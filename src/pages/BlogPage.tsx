@@ -36,11 +36,16 @@ const InlineAuthorChip: React.FC<{
           className="blog-author-portrait"
         />
       ) : (
-        <span className="blog-author-portrait blog-author-monogram" aria-hidden="true">
+        <span
+          className="blog-author-portrait blog-author-monogram"
+          aria-hidden="true"
+        >
           {getInitials(author.displayName)}
         </span>
       )}
-      <span className={author.isLabMember ? 'blog-author-lab' : 'blog-author-co'}>
+      <span
+        className={author.isLabMember ? 'blog-author-lab' : 'blog-author-co'}
+      >
         {author.displayName}
       </span>
       {showRole && author.roleTitle && (
@@ -74,31 +79,15 @@ const BlogEntryRow: React.FC<{
       }}
       aria-label={post.title}
     >
-      {/* Left Technical Metadata Rail */}
+      {/* Left Date Column */}
       <div className="blog-meta-rail">
-        <span className="blog-date-mono">{post.date}</span>
-        {post.category && (
-          <span className="blog-category-mono">{post.category}</span>
-        )}
-        {post.draft && <span className="blog-draft-mono">DRAFT</span>}
+        <span className="blog-date-text">{post.date}</span>
       </div>
 
       {/* Center Editorial Content */}
       <div className="blog-content-col">
         <div className="blog-mobile-meta">
-          <span className="blog-date-mono">{post.date}</span>
-          {post.category && (
-            <>
-              <span aria-hidden="true">&middot;</span>
-              <span className="blog-category-mono">{post.category}</span>
-            </>
-          )}
-          {post.draft && (
-            <>
-              <span aria-hidden="true">&middot;</span>
-              <span className="blog-draft-mono">DRAFT</span>
-            </>
-          )}
+          <span className="blog-date-text">{post.date}</span>
         </div>
 
         <h2 className="blog-title-heading">{post.title}</h2>
@@ -165,19 +154,18 @@ export const BlogPage: React.FC<BlogPageProps> = ({
       className="blog-page-root"
       style={{ paddingBottom: 'var(--space-section)' }}
     >
-      <section className="blog-page-header-section">
+      <section
+        style={{
+          paddingTop: 'var(--space-2xl)',
+          paddingBottom: 'var(--space-sm)',
+        }}
+      >
         <div className="container">
-          <div className="blog-page-header-inner">
-            <h1 className="h1-title">Tech Blog</h1>
-            <p className="blog-page-lead">
-              Engineering notes, experimental insights, and behind-the-scenes
-              lessons from building RF and multimodal sensing systems.
-            </p>
-          </div>
+          <h1 className="h1-title">Tech Blog</h1>
         </div>
       </section>
 
-      <section style={{ paddingTop: 'var(--space-md)' }}>
+      <section style={{ paddingTop: 'var(--space-xs)' }}>
         <div className="container">
           {posts.length === 0 ? (
             <p className="blog-empty-text">No posts published yet.</p>
@@ -196,31 +184,6 @@ export const BlogPage: React.FC<BlogPageProps> = ({
       </section>
 
       <style>{`
-        .blog-page-header-section {
-          padding-top: var(--space-2xl);
-        }
-
-        .blog-page-header-inner {
-          display: flex;
-          flex-direction: column;
-          gap: 8px;
-          padding-bottom: 20px;
-          border-bottom: 1px solid var(--color-border);
-        }
-
-        .blog-page-lead {
-          font-family: var(--font-sans);
-          font-size: var(--text-body);
-          line-height: 1.6;
-          color: #475569;
-          max-width: 720px;
-          margin: 0;
-        }
-
-        [data-theme='dark'] .blog-page-lead {
-          color: #94a3b8;
-        }
-
         .blog-empty-text {
           font-family: var(--font-sans);
           font-size: var(--text-body);
@@ -240,10 +203,10 @@ export const BlogPage: React.FC<BlogPageProps> = ({
         .blog-entry {
           position: relative;
           display: grid;
-          grid-template-columns: 156px minmax(0, 1fr) clamp(192px, 20vw, 232px);
+          grid-template-columns: 112px minmax(0, 1fr) clamp(192px, 20vw, 232px);
           gap: clamp(18px, 2.4vw, 30px);
           align-items: start;
-          padding: 1.45rem 1rem;
+          padding: 1.4rem 1rem;
           margin: 0 -1rem;
           background-color: var(--color-bg);
           border-bottom: 1px solid var(--color-border);
@@ -253,7 +216,7 @@ export const BlogPage: React.FC<BlogPageProps> = ({
         }
 
         .blog-entry.no-figure {
-          grid-template-columns: 156px minmax(0, 1fr);
+          grid-template-columns: 112px minmax(0, 1fr);
         }
 
         .blog-entry:last-child {
@@ -274,49 +237,25 @@ export const BlogPage: React.FC<BlogPageProps> = ({
         }
 
         .blog-meta-rail {
-          display: flex;
-          flex-direction: column;
-          gap: 5px;
           padding-top: 3px;
         }
 
-        .blog-date-mono {
-          font-family: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
-          font-size: 0.82rem;
-          font-weight: 500;
+        .blog-date-text {
+          font-family: var(--font-sans);
+          font-size: var(--text-body);
+          font-weight: 400;
           font-variant-numeric: tabular-nums;
-          color: var(--color-text-primary);
-          letter-spacing: -0.01em;
-        }
-
-        .blog-category-mono {
-          font-family: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
-          font-size: 0.72rem;
-          font-weight: 500;
-          text-transform: uppercase;
-          letter-spacing: 0.04em;
           color: #64748b;
-          line-height: 1.35;
         }
 
-        [data-theme='dark'] .blog-category-mono {
+        [data-theme='dark'] .blog-date-text {
           color: #94a3b8;
-        }
-
-        .blog-draft-mono {
-          font-family: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
-          font-size: 0.7rem;
-          font-weight: 600;
-          letter-spacing: 0.05em;
-          color: var(--color-accent);
         }
 
         .blog-mobile-meta {
           display: none;
           align-items: center;
           gap: 7px;
-          flex-wrap: wrap;
-          color: #64748b;
         }
 
         .blog-content-col {
@@ -328,7 +267,7 @@ export const BlogPage: React.FC<BlogPageProps> = ({
 
         .blog-title-heading {
           font-family: var(--font-heading);
-          font-size: 1.16rem;
+          font-size: 1.15rem;
           font-weight: 650;
           line-height: 1.38;
           letter-spacing: -0.018em;
@@ -343,7 +282,7 @@ export const BlogPage: React.FC<BlogPageProps> = ({
 
         .blog-summary-text {
           font-family: var(--font-sans);
-          font-size: 0.94rem;
+          font-size: var(--text-body);
           line-height: 1.62;
           color: #475569;
           margin: 0;
@@ -374,7 +313,7 @@ export const BlogPage: React.FC<BlogPageProps> = ({
           align-items: center;
           gap: 7px;
           font-family: var(--font-sans);
-          font-size: 0.87rem;
+          font-size: 0.88rem;
           line-height: 1.3;
         }
 
@@ -393,8 +332,8 @@ export const BlogPage: React.FC<BlogPageProps> = ({
         }
 
         .blog-author-monogram {
-          font-family: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
-          font-size: 0.64rem;
+          font-family: var(--font-sans);
+          font-size: 0.65rem;
           font-weight: 600;
           color: #64748b;
         }
@@ -418,7 +357,7 @@ export const BlogPage: React.FC<BlogPageProps> = ({
         }
 
         .blog-author-inline-role {
-          font-size: 0.82rem;
+          font-size: 0.84rem;
           color: #64748b;
         }
 
@@ -435,8 +374,8 @@ export const BlogPage: React.FC<BlogPageProps> = ({
           display: inline-flex;
           align-items: center;
           gap: 4px;
-          font-family: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
-          font-size: 0.76rem;
+          font-family: var(--font-sans);
+          font-size: 0.86rem;
           font-weight: 500;
           color: #64748b;
           opacity: 0;
@@ -479,7 +418,7 @@ export const BlogPage: React.FC<BlogPageProps> = ({
 
         @media (max-width: 860px) {
           .blog-entry {
-            grid-template-columns: 132px minmax(0, 1fr);
+            grid-template-columns: 104px minmax(0, 1fr);
           }
           .blog-figure-slot {
             grid-column: 2;
