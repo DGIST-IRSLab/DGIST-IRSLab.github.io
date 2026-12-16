@@ -18,8 +18,7 @@ function getInitials(name: string): string {
 
 const InlineAuthorChip: React.FC<{
   author: ResolvedBlogAuthor;
-  showRole: boolean;
-}> = ({ author, showRole }) => {
+}> = ({ author }) => {
   const [imgErr, setImgErr] = useState(false);
   const hasPhoto = Boolean(author.photo && !imgErr);
 
@@ -47,11 +46,6 @@ const InlineAuthorChip: React.FC<{
       >
         {author.displayName}
       </span>
-      {showRole && author.roleTitle && (
-        <span className="blog-author-inline-role">
-          &middot; {author.roleTitle}
-        </span>
-      )}
     </span>
   );
 };
@@ -99,17 +93,10 @@ const BlogEntryRow: React.FC<{
           <div className="blog-entry-footer">
             <div className="blog-authors-strip">
               {authors.map((author, idx) => (
-                <React.Fragment key={`${author.raw}-${idx}`}>
-                  <InlineAuthorChip
-                    author={author}
-                    showRole={authors.length === 1}
-                  />
-                  {idx < authors.length - 1 && (
-                    <span className="blog-author-sep" aria-hidden="true">
-                      &middot;
-                    </span>
-                  )}
-                </React.Fragment>
+                <InlineAuthorChip
+                  key={`${author.raw}-${idx}`}
+                  author={author}
+                />
               ))}
             </div>
           </div>
@@ -298,7 +285,7 @@ export const BlogPage: React.FC<BlogPageProps> = ({
         .blog-authors-strip {
           display: flex;
           align-items: center;
-          gap: 8px;
+          gap: 14px;
           flex-wrap: wrap;
         }
 
@@ -348,20 +335,6 @@ export const BlogPage: React.FC<BlogPageProps> = ({
 
         [data-theme='dark'] .blog-author-co {
           color: #cbd5e1;
-        }
-
-        .blog-author-inline-role {
-          font-size: 0.84rem;
-          color: #64748b;
-        }
-
-        [data-theme='dark'] .blog-author-inline-role {
-          color: #94a3b8;
-        }
-
-        .blog-author-sep {
-          color: #94a3b8;
-          font-size: 0.85rem;
         }
 
         .blog-figure-slot {
