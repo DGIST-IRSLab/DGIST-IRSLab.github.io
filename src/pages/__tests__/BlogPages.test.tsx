@@ -41,7 +41,12 @@ describe('BlogPage', () => {
     expect(
       screen.getByRole('heading', { name: 'Research Notes' })
     ).toBeTruthy();
-    expect(screen.getByText('No research notes published yet.')).toBeTruthy();
+    expect(screen.getByText('New research notes coming soon.')).toBeTruthy();
+    expect(
+      screen.getByText(
+        /Technical notes, experimental findings, and dataset insights from IRS Lab/
+      )
+    ).toBeTruthy();
     expect(container.querySelector('input[type="search"]')).toBeNull();
     expect(container.querySelector('.pub-badge')).toBeNull();
   });

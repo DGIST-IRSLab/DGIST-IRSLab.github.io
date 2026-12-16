@@ -7,9 +7,15 @@
 ## 1. 새 글 올리는 방법 (3단계)
 
 1. **폴더 복사 및 이름 지정**
-   - `_template` 폴더를 복사해 `YYYY-MM-DD-영문슬러그` 형태로 이름을 바꿉니다.
+   - `_template` 폴더(빈 기본 양식) 또는 `_samples/` 아래 유형별 샘플 폴더를 `content/blog/YYYY-MM-DD-영문슬러그` 형태로 복사해 이름을 바꿉니다.
    - 예시: `content/blog/2026-12-15-mmwave-penetration/`
-   - (`_` 또는 `.`으로 시작하는 폴더는 홈페이지에 노출되지 않습니다.)
+   - (`_` 또는 `.`으로 시작하는 폴더는 로컬 개발 서버와 실제 배포 모두에서 홈페이지에 노출되지 않습니다.)
+
+### 참고용 샘플 Markdown (`_samples/`)
+- `_template/index.md`: 가장 간결한 기본 작성 템플릿
+- `_samples/01-experiment-and-figures/index.md`: 실험 데이터 표(Booktabs) + 수식(KaTeX) + 2열 전·후 비교 이미지(`blog-grid-2`) + 코드 블록 종합 샘플
+- `_samples/02-system-and-code/index.md`: 시스템/동기화 트러블슈팅 + 단일 Figure + 코드 블록 샘플
+- `_samples/03-short-field-note/index.md`: 이미지 없이 텍스트만으로 구성한 짧은 실험 체크리스트 샘플
 
 2. **`index.md` 및 실험 사진 배치**
    - 글에 들어갈 사진·GIF·짧은 영상(`mp4`/`webm`)을 **같은 폴더 안**에 넣고 `![](./파일명.png)` 형태로 바로 참조합니다.

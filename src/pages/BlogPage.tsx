@@ -149,7 +149,15 @@ export const BlogPage: React.FC<BlogPageProps> = ({
       <section style={{ paddingTop: 'var(--space-xs)' }}>
         <div className="container">
           {posts.length === 0 ? (
-            <p className="blog-empty-text">No research notes published yet.</p>
+            <div className="blog-empty-state">
+              <p className="blog-empty-title">
+                New research notes coming soon.
+              </p>
+              <p className="blog-empty-text">
+                Technical notes, experimental findings, and dataset insights
+                from IRS Lab will be posted here soon.
+              </p>
+            </div>
           ) : (
             <div className="blog-stream-container">
               {posts.map((post) => (
@@ -165,11 +173,28 @@ export const BlogPage: React.FC<BlogPageProps> = ({
       </section>
 
       <style>{`
+        .blog-empty-state {
+          margin-top: var(--space-sm);
+          padding-top: 1.5rem;
+          border-top: 1px solid var(--color-border);
+          max-width: 620px;
+        }
+
+        .blog-empty-title {
+          font-family: var(--font-heading);
+          font-size: 1.05rem;
+          font-weight: 600;
+          line-height: 1.45;
+          color: var(--color-text-primary);
+          margin: 0 0 6px 0;
+        }
+
         .blog-empty-text {
           font-family: var(--font-sans);
           font-size: var(--text-body);
+          line-height: 1.65;
           color: #64748b;
-          padding-top: var(--space-md);
+          margin: 0;
         }
 
         [data-theme='dark'] .blog-empty-text {

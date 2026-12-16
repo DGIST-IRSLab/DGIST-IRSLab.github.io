@@ -1,7 +1,6 @@
 ---
 title: "Eliminating Millisecond Timestamp Drift in Long-Horizon Radar–Camera ROS 2 Captures"
 date: "2026.11.28"
-category: "Multimodal Systems"
 authors:
   - "Jaehyeon Kim"
   - "Jeongwan Shin"

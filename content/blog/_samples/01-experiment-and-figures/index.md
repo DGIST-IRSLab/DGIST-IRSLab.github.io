@@ -1,7 +1,6 @@
 ---
 title: "What Breaks When Collecting Through-Wall mmWave Datasets: Specular Saturation and Multi-Pane Glass"
 date: "2026.12.15"
-category: "Dataset Engineering"
 authors:
   - "Seungeun Kang"
   - "Jae-Ho Choi"

@@ -1,7 +1,6 @@
 ---
 title: "A Practical Calibration Checklist for Indoor 60 GHz FMCW Radar Experiments"
 date: "2026.10.19"
-category: "RF Calibration"
 authors:
   - "Jeongwoo Han"
 summary: "Five quick sanity checks—from DC range-bin coupling and cable thermal warm-up to ceiling-duct multipath—that save days of corrupted data collection."

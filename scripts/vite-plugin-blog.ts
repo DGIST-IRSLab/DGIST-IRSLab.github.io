@@ -161,8 +161,10 @@ export function blogPlugin(options?: BlogPluginOptions): Plugin {
       };
 
       server.watcher.on('add', invalidateBlogModules);
+      server.watcher.on('addDir', invalidateBlogModules);
       server.watcher.on('change', invalidateBlogModules);
       server.watcher.on('unlink', invalidateBlogModules);
+      server.watcher.on('unlinkDir', invalidateBlogModules);
 
       const assetPrefix = `${normalizeBasePath(basePath)}@blog-assets/`;
       server.middlewares.use((req, res, next) => {
