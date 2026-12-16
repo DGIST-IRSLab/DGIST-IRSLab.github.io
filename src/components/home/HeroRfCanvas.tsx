@@ -991,34 +991,6 @@ export const HeroRfCanvas: React.FC = () => {
           ctx.fillStyle = `rgba(${rxBrightRgb}, ${(sa * 0.96).toFixed(3)})`;
           ctx.fill();
 
-          const rangeMetersVal = activeCapture
-            ? (scrubRadiusPx / 52).toFixed(1)
-            : (1.5 + scrubNorm01 * 9.1).toFixed(1);
-          const dbVal = Math.round(-26 + clamp(magScrub, 0, 1.2) * 24);
-          const rangeTag = `${rangeMetersVal} m  ·  ${dbVal} dB`;
-
-          ctx.font = '600 10.5px Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
-          const tw = ctx.measureText(rangeTag).width;
-          const padX = 7;
-          const pw = tw + padX * 2;
-          const ph = 19;
-          const pxBox = clamp(topX - pw * 0.5, regionLeft, width - pw - 10);
-          const pyBox = Math.max(10, topY - ph - 4);
-
-          ctx.fillStyle = isDark
-            ? `rgba(11, 15, 20, ${(sa * 0.88).toFixed(3)})`
-            : `rgba(255, 255, 255, ${(sa * 0.92).toFixed(3)})`;
-          ctx.strokeStyle = `rgba(${rxRgb}, ${(sa * 0.36).toFixed(3)})`;
-          ctx.lineWidth = 0.8;
-          ctx.beginPath();
-          ctx.roundRect(pxBox, pyBox, pw, ph, 999);
-          ctx.fill();
-          ctx.stroke();
-
-          ctx.textAlign = 'left';
-          ctx.textBaseline = 'middle';
-          ctx.fillStyle = `rgba(${isDark ? '224, 231, 255' : '55, 48, 163'}, ${(sa * 0.95).toFixed(3)})`;
-          ctx.fillText(rangeTag, pxBox + padX, pyBox + ph * 0.5 + 0.5);
           ctx.restore();
         }
       }
