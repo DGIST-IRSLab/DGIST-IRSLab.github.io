@@ -1,7 +1,6 @@
 ---
 title: "Your Technical Post Title"
 date: "2026.12.15"
-category: "Dataset Engineering"
 authors:
   - "Seungeun Kang"
 summary: "One or two crisp sentences summarizing the engineering problem, measurement insight, and what changed."

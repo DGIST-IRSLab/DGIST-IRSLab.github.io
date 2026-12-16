@@ -13,7 +13,7 @@
 
 2. **`index.md` 및 실험 사진 배치**
    - 글에 들어갈 사진·GIF·짧은 영상(`mp4`/`webm`)을 **같은 폴더 안**에 넣고 `![](./파일명.png)` 형태로 바로 참조합니다.
-   - `authors`에 연구실 구성원의 영문 이름(`Seungeun Kang`), 한글 이름(`강성은`), 또는 `src/data/people.ts`의 `id`를 적으면 자동으로 연구실 멤버 볼드 표기가 적용됩니다.
+   - `authors`에 연구실 구성원의 영문 이름(`Seungeun Kang`), 한글 이름(`강성은`), 또는 `src/data/people.ts`의 `id`를 적으면 자동으로 프로필 사진·직함·프로필 링크가 연동됩니다.
 
 3. **로컬 미리보기 및 배포**
    - `draft: true` 상태로 두면 로컬 `npm run dev`에서만 보이고 실제 배포(`npm run build`)에서는 자동으로 제외됩니다.
@@ -31,11 +31,10 @@
 ---
 title: "What Breaks When Collecting Through-Wall mmWave Datasets"
 date: "2026.12.15"              # YYYY.MM.DD 또는 YYYY-MM-DD
-category: "Dataset Engineering" # 선택사항. 좌측/상단 모노스페이스 분류명
 authors:
   - "Seungeun Kang"
   - "Jae-Ho Choi"
-summary: "목록 화면과 본문 상단 리드(Dek), 링크 공유 미리보기에 표시될 1~2문장 영문 요약"
+summary: "목록 화면과 링크 공유 미리보기에 표시될 1~2문장 영문 요약 (생략 시 본문 첫 문단 자동 추출)"
 thumbnail: "./main-figure.png"  # 선택사항. 목록 우측 Figure 및 링크 공유 미리보기(카톡/슬랙 OG 호환을 위해 PNG/JPG/WebP 권장)
 slug: "custom-url-slug"         # 선택사항. 생략 시 폴더명에서 앞 날짜를 뺀 이름 사용
 draft: false                    # true면 로컬(npm run dev)에서만 미리보기 노출, 배포 빌드에서는 자동 제외
