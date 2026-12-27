@@ -40,6 +40,22 @@ import type { NewsItem } from '../types';
 
 export const newsItems: NewsItem[] = [
   {
+    id: "news-2026-12-MSIT",
+    date: "2026.12",
+    category: "GRANT",
+    title: "IRS Lab is Funded by MSIT (지역거점AX-제조현장 적용형 멀티모달 기반 인간-로봇 공생 인공지능 모델 개발).",
+    description: "Our lab is funded by MSIT (Regional Innovation AX Technology, 2026–2030) for research on multi-sensor robot foundation model specializaed on manufacturing environments.",
+    highlight: true
+  },
+  {
+    id: "news-2026-11-MSIT",
+    date: "2026.11",
+    category: "GRANT",
+    title: "IRS Lab is Funded by MSIT (4극3특-AI 기반 이종 센서 데이터 최적화 처리 및 경량화 엔진 원천기술).",
+    description: "Our lab is funded by MSIT (4-Pole 3-Special, 2026–2029) for research on multi-sensor fusion for real-time autonomous driving systems.",
+    highlight: true
+  },
+  {
     id: "news-2026-10-members",
     date: "2026.10",
     category: "PEOPLE",

@@ -191,12 +191,20 @@ export const professorData = {
 
   projects: [
     {
+      id: "AX-2026",
+      title: "제조현장 적용형 멀티모달 기반 인간-로봇 공생 인공지능 모델 개발",
+      agency: "MSIT (지역거점 AX 혁신 기술개발사업)",
+      agencyBadge: "지역거점 AX 혁신 기술개발",
+      period: "2026.11 ~ 2030.12",
+      role: "Co-Investigator / Participating PI"
+    },
+    {
       id: "4p3s-2026",
       title: "AI 기반 이종 센서 데이터 최적화 처리 및 경량화 엔진 원천기술",
       agency: "MSIT (4극3특 과학기술혁신지원사업)",
       agencyBadge: "4극3특",
       period: "2026.11 ~ 2029.12",
-      role: "Principal Investigator"
+      role: "Co-Investigator / Participating PI"
     },
     {
       id: "iitp-2026",
@@ -221,14 +229,6 @@ export const professorData = {
       agency: "NRF (National Research Foundation of Korea)",
       agencyBadge: "NRF",
       period: "2026.03 ~ 2031.02",
-      role: "Principal Investigator"
-    },
-    {
-      id: "add-moonshot-2025",
-      title: "룬샷프로젝트(Physical AI 기반 고속 군집 자폭 무인수상정 대응 체계 연구)",
-      agency: "ADD (Agency for Defense Development)",
-      agencyBadge: "ADD",
-      period: "2025.12 ~ 2026.11",
       role: "Principal Investigator"
     },
     {
@@ -264,11 +264,19 @@ export const professorData = {
       role: "Principal Investigator"
     },
     {
+      id: "add-moonshot-2025",
+      title: "룬샷프로젝트(Physical AI 기반 고속 군집 자폭 무인수상정 대응 체계 연구)",
+      agency: "ADD (Agency for Defense Development)",
+      agencyBadge: "ADD",
+      period: "2025.12 ~ 2026.11 (Completed)",
+      role: "Principal Investigator"
+    },
+    {
       id: "gpu-2026_2",
       title: "GPU 지원사업 (H100x8)",
       agency: "AICA",
       agencyBadge: "AICA",
-      period: "2026.08 ~ 2026.12",
+      period: "2026.08 ~ 2026.12 (Completed)",
       role: "Principal Investigator"
     },
     {
@@ -291,7 +299,7 @@ export const professorData = {
 
   academicService: {
     areaChair: ["NeurIPS’26"],
-    tpc: ["AAAI’26"],
+    tpc: ["AAAI’26, IEEE RadarConf'27"],
     reviewerConferences: [
       "CVPR, ICCV, ECCV, NeurIPS, AAAI, BMVC, WACV etc."
     ],
@@ -301,6 +309,11 @@ export const professorData = {
   } as AcademicService,
 
   invitedTalks: [
+    {
+      title: "범용 레이다AI 기술을 위한 발전 방안: 파운데이션 모델 및 멀티모달 AI 기술 융합을 중심으로",
+      venue: "한밭대학교,
+      date: "2026.11"
+    },
     {
       title: "Remote Sensing, 피지컬 AI, 그리고 센서 AI",
       venue: "한국수자원공사",
