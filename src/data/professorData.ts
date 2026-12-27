@@ -311,7 +311,7 @@ export const professorData = {
   invitedTalks: [
     {
       title: "범용 레이다AI 기술을 위한 발전 방안: 파운데이션 모델 및 멀티모달 AI 기술 융합을 중심으로",
-      venue: "한밭대학교,
+      venue: "한밭대학교",
       date: "2026.11"
     },
     {
